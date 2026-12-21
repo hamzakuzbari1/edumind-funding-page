@@ -702,7 +702,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     const email = $("login-email").value.trim();
     if (!email || !sb) return;
     $("login-btn").disabled = true; $("login-msg").textContent = "عم ابعت…";
-    const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+    const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname}});
     $("login-btn").disabled = false;
     $("login-msg").textContent = error ? "ما زبط: " + (/signups not allowed|not found|otp_disabled/i.test(error.message) ? "الإيميل هاد مش مسموح." : error.message)
       : "بعتنالك رابط عالإيميل. افتحه من نفس الجهاز.";
