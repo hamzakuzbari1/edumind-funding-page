@@ -18,11 +18,15 @@ export function listRows(view: View, f: Funding, me: string): Item[] {
   return f.items.filter((o) => st(o.key) === view);
 }
 
-export interface Filters { q: string; type: string; ver: string; noEq: boolean; sort: "deadline" | "fit" | "new" }
-export const NO_FILTERS: Filters = { q: "", type: "", ver: "", noEq: false, sort: "deadline" };
+export type DateMode = "found" | "deadline";
+export interface Filters { q: string; type: string; ver: string; noEq: boolean; sort: "deadline" | "fit" | "new"; date: string; dateMode: DateMode }
+export const NO_FILTERS: Filters = { q: "", type: "", ver: "", noEq: false, sort: "deadline", date: "", dateMode: "found" };
+
+/** The date a row is filed under for the date picker: the day the scout found it, or its deadline. */
+export const dateOf = (o: Item, mode: DateMode): string => (mode === "found" ? o.first_seen : o.deadline) ?? "";
 
 /** Tabs where the search and filter bar is shown. */
-export const FILTERABLE: View[] = ["open", "interested", "mine"];
+export const FILTERABLE: View[] = ["open", "mine", "interested", "applied", "later"];
 
 export function filteredRows(view: View, f: Funding, me: string, flt: Filters): Item[] {
   const q = flt.q.trim().toLowerCase();
@@ -33,6 +37,7 @@ export function filteredRows(view: View, f: Funding, me: string, flt: Filters): 
       && (!flt.type || o.type === flt.type)
       && (!flt.ver || o.verification === flt.ver)
       && (!flt.noEq || noEquity(o))
+      && (!flt.date || dateOf(o, flt.dateMode) === flt.date)
     ));
   const dl = (o: Item) => { const d = daysLeft(o.deadline); return d === null || d < 0 ? 1e9 : d; };
   const fit = (o: Item) => o.fit ?? 0;

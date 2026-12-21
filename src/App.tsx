@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
-import { Calendar } from "./components/Calendar";
 import { DetailsPanel } from "./components/DetailsPanel";
 import { Header } from "./components/Header";
 import { ListView } from "./components/ListView";
@@ -84,7 +83,6 @@ function Signed({ me }: { me: string }) {
           <>
             {LIST_VIEWS.includes(view) && <ListView view={view} f={f} me={me} onOpen={openItem} />}
             {view === "updates" && <UpdatesFeed f={f} onOpen={openItem} />}
-            {view === "calendar" && <Calendar f={f} onOpen={openItem} />}
             {view === "closed" && <ClosedTable f={f} onOpen={openItem} />}
             {view === "reports" && <Reports f={f} />}
           </>

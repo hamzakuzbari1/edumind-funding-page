@@ -1,38 +1,52 @@
 import { useEffect, useRef, useState } from "react";
 import type { View } from "../types";
 
-export const TAB_LABELS: Array<[View, string]> = [
-  ["open", "الفرص"], ["mine", "شغلي"], ["updates", "آخر التحديثات"], ["calendar", "التقويم"], ["applied", "قدّمنا عليها"],
-  ["interested", "مهتمين فيها"], ["later", "للمستقبل"], ["ignored", "تجاهلناها"], ["closed", "مستبعدة ومنتهية"], ["reports", "التقارير اليومية"],
+const MAIN: Array<[View, string]> = [
+  ["open", "الفرص"], ["mine", "شغلي"], ["interested", "مهتمين"], ["applied", "قدّمنا"], ["later", "للمستقبل"], ["updates", "التحديثات"],
 ];
+const MORE: Array<[View, string]> = [["ignored", "تجاهلناها"], ["closed", "مستبعدة ومنتهية"], ["reports", "التقارير اليومية"]];
 
 interface Props { view: View; counts: Partial<Record<View, number | string>>; onChange: (v: View) => void }
 
+/** The main tabs, plus a "more" menu for the ones that are only looked at now and then. */
 export function Tabs({ view, counts, onChange }: Props) {
-  const nav = useRef<HTMLElement>(null);
-  const [more, setMore] = useState(false);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const inMore = MORE.find(([v]) => v === view);
 
-  // Fade the edge while more tabs are scrolled out of sight, so it is clear the row scrolls.
   useEffect(() => {
-    const el = nav.current;
-    if (!el) return;
-    const check = () => setMore(el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) > 4);
-    check();
-    el.addEventListener("scroll", check, { passive: true });
-    addEventListener("resize", check);
-    return () => { el.removeEventListener("scroll", check); removeEventListener("resize", check); };
-  }, []);
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
+  }, [open]);
 
-  // Keep the selected tab in view when the page opens on a tab that starts off-screen.
-  useEffect(() => { nav.current?.querySelector<HTMLElement>("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [view]);
+  const count = (v: View) => (counts[v] !== undefined && counts[v] !== "" ? <i>{counts[v]}</i> : null);
 
   return (
-    <nav className={"tabs" + (more ? " more" : "")} role="tablist" aria-label="الأقسام" ref={nav}>
-      {TAB_LABELS.map(([v, label]) => (
-        <button key={v} role="tab" aria-selected={view === v} onClick={() => onChange(v)}>
-          {label}{counts[v] !== undefined && counts[v] !== "" ? <i>{counts[v]}</i> : null}
+    <div className="tabsrow">
+      <nav className="tabs" role="tablist" aria-label="الأقسام">
+        {MAIN.map(([v, label]) => (
+          <button key={v} role="tab" aria-selected={view === v} onClick={() => onChange(v)}>{label}{count(v)}</button>
+        ))}
+      </nav>
+      <div className="smenu" ref={box}>
+        <button type="button" className={"tabmore" + (inMore ? " on" : "")} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {inMore ? inMore[1] : "المزيد"}
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
-      ))}
-    </nav>
+        {open && (
+          <div className="mlist" role="menu">
+            {MORE.map(([v, label]) => (
+              <button key={v} type="button" role="menuitemradio" aria-checked={view === v} onClick={() => { setOpen(false); onChange(v); }}>
+                {label}{count(v)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

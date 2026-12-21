@@ -46,10 +46,10 @@ export interface Note { id: string; key: string; text: string; by: string; at: s
 export interface Task { id: string; key: string; text: string; done: boolean; by: string; at: string }
 
 export type View =
-  | "open" | "mine" | "updates" | "calendar" | "applied"
+  | "open" | "mine" | "updates" | "applied"
   | "interested" | "later" | "ignored" | "closed" | "reports";
 
-export const VIEWS: View[] = ["open", "mine", "updates", "calendar", "applied", "interested", "later", "ignored", "closed", "reports"];
+export const VIEWS: View[] = ["open", "mine", "updates", "applied", "interested", "later", "ignored", "closed", "reports"];
 export const LIST_VIEWS: View[] = ["open", "mine", "interested", "applied", "later", "ignored"];
 
 export const STATE_LABEL: Record<MarkState, string> = {
@@ -58,3 +58,10 @@ export const STATE_LABEL: Record<MarkState, string> = {
 export const VERIFY_LABEL: Record<string, [string, "ok" | "warn"]> = {
   verified: ["متأكد منها", "ok"], check: ["بدها تأكيد", "warn"],
 };
+
+/** Plain Arabic names for the tracker's opportunity types. Unknown types are shown as written. */
+export const TYPE_LABEL: Record<string, string> = {
+  competition: "مسابقة", grant: "منحة", credits: "رصيد مجاني", accelerator: "مسرّعة", incubator: "حاضنة",
+  prize: "جائزة", fellowship: "زمالة", investment: "استثمار", loan: "قرض", programme: "برنامج", program: "برنامج",
+};
+export const typeLabel = (t?: string) => (t ? TYPE_LABEL[t.toLowerCase()] ?? t : "");
