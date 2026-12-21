@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Funding } from "../useFunding";
 import { MONTHS, daysLeft, fmtDate, localToday, urgency } from "../lib/dates";
 import { stateOf } from "../selectors";
-import type { View } from "../types";
+import { APPLIED_STATES, type MarkState, type View } from "../types";
 
 interface HeaderProps {
   f: Funding;
@@ -15,7 +15,7 @@ interface HeaderProps {
 
 export function Header({ f, me, onSignOut, onPassword, onOpen, onGoto }: HeaderProps) {
   const { data } = f;
-  const stamp = data.generated_at ? `آخر فحص للموظف: ${fmtDate(data.generated_at)} الساعة ${data.generated_at.slice(11, 16)}. بيدوّر بماليزيا وسوريا والمنطقة العربية وعالمياً.` : "";
+  const stamp = data.generated_at ? `آخر تحديث ${fmtDate(data.generated_at)}، الساعة ${data.generated_at.slice(11, 16)}` : "";
   return (
     <header className="top">
       <div className="wrap">
@@ -24,14 +24,10 @@ export function Header({ f, me, onSignOut, onPassword, onOpen, onGoto }: HeaderP
             <h1>فرص تمويل EduMind</h1>
             <p className="updated">{f.state === "loading" ? "عم يحمّل…" : f.state === "error" ? "ما قدرت حمّل البيانات: " + f.error : stamp}</p>
           </div>
-          <div className="who">
-            <span dir="ltr">{me}</span>
-            <button onClick={onPassword}>كلمة السر</button>
-            <button onClick={onSignOut}>طلاع</button>
-          </div>
+          <Account me={me} onPassword={onPassword} onSignOut={onSignOut} />
         </div>
         {f.state === "ready" && <>
-          <Summary f={f} me={me} />
+          <Overview f={f} me={me} onGoto={onGoto} />
           <Runway f={f} onOpen={onOpen} onGoto={onGoto} />
         </>}
       </div>
@@ -39,21 +35,73 @@ export function Header({ f, me, onSignOut, onPassword, onOpen, onGoto }: HeaderP
   );
 }
 
-function Summary({ f, me }: { f: Funding; me: string }) {
-  const { data, items } = f;
-  const open = data.open.filter((o) => !["ignored", "later"].includes(stateOf(f, o.key)));
-  const urgent = open.filter((o) => { const d = daysLeft(o.deadline); return d !== null && d >= 0 && d <= 14; }).length;
-  const today = data.updates.filter((u) => u.date === data.today).length;
-  const applied = items.filter((o) => stateOf(f, o.key) === "applied").length;
-  const mine = items.filter((o) => f.owners[o.key] === me && stateOf(f, o.key) !== "ignored").length;
+/** One round button with the user's initial; the email, password and sign-out sit in its menu. */
+function Account({ me, onPassword, onSignOut }: { me: string; onPassword: () => void; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
+  }, [open]);
   return (
-    <p className="summary">
-      عنا <b className="num">{open.length}</b> فرصة مفتوحة،{" "}
-      {urgent ? <><b className="hot num">{urgent}</b> منها موعدها خلال أسبوعين.</> : "ولا وحدة موعدها خلال أسبوعين."}{" "}
-      {today ? <>الموظف لقى <b className="num">{today}</b> تحديث اليوم.</> : "ما في تحديثات اليوم."}
-      {applied ? <> قدّمنا على <b className="num">{applied}</b>.</> : null}
-      {mine ? <> إنت ماسك <b className="num">{mine}</b>.</> : null}
-    </p>
+    <div className="smenu acct" ref={box}>
+      <button type="button" className="avatar" aria-haspopup="menu" aria-expanded={open} aria-label={"الحساب: " + me} onClick={() => setOpen(!open)}>
+        {me.slice(0, 1).toUpperCase()}
+      </button>
+      {open && (
+        <div className="mlist" role="menu">
+          <span className="mhead first" dir="ltr">{me}</span>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onPassword(); }}>غيّر كلمة السر</button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onSignOut(); }}>طلاع</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface Tile { key: string; label: string; value: number; note: string; tone: "sky" | "amber" | "mint" | "lav"; go: View }
+
+/** Four calm numbers at the top: what is open, what is due soon, what we can apply to, and what we applied to. */
+function Overview({ f, me, onGoto }: { f: Funding; me: string; onGoto: (v: View) => void }) {
+  const { data, items } = f;
+  const open = data.open.filter((o) => !["ignored", "later", "won", "rejected"].includes(stateOf(f, o.key)));
+  const dated = open
+    .map((o) => ({ o, d: daysLeft(o.deadline) }))
+    .filter((x): x is { o: typeof x.o; d: number } => x.d !== null && x.d >= 0)
+    .sort((a, b) => a.d - b.d);
+  const soon = dated.filter((x) => x.d <= 30);
+  const can = open.filter((o) => o.apply === "yes");
+  const applied = items.filter((o) => APPLIED_STATES.includes(stateOf(f, o.key) as MarkState));
+  const won = applied.filter((o) => stateOf(f, o.key) === "won").length;
+  const newToday = data.open.filter((o) => o.first_seen === data.today).length;
+  const mine = items.filter((o) => f.owners[o.key] === me && o._k !== "closed").length;
+  const next = dated[0];
+
+  const tiles: Tile[] = [
+    { key: "open", label: "فرص مفتوحة", value: open.length, tone: "sky", go: "open",
+      note: newToday && newToday < open.length ? `${newToday} انضافوا اليوم` : mine ? `إنت ماسك ${mine}` : "كل الفرص يلي لسا فينا نلحقها" },
+    { key: "soon", label: "موعدها خلال شهر", value: soon.length, tone: "amber", go: "open",
+      note: next ? `أقربها ${next.o.name} بعد ${next.d} يوم` : "ما في مواعيد قريبة" },
+    { key: "can", label: "فينا نقدّم عليها", value: can.length, tone: "mint", go: "open",
+      note: can.length ? "بدون عائق بالشروط" : "شوف الأهلية بالتفاصيل" },
+    { key: "applied", label: "قدّمنا عليها", value: applied.length, tone: "lav", go: "applied",
+      note: won ? `ربحنا ${won}` : applied.length ? "ناطرين الردود" : "لسا ما قدّمنا على شي" },
+  ];
+
+  return (
+    <div className="overview">
+      {tiles.map((t) => (
+        <button key={t.key} type="button" className={"tile " + t.tone} onClick={() => onGoto(t.go)}>
+          <span className="tl"><i aria-hidden="true" />{t.label}</span>
+          <b className="num">{t.value}</b>
+          <span className="tn" dir="auto">{t.note}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -106,8 +154,8 @@ function Runway({ f, onOpen, onGoto }: { f: Funding; onOpen: (k: string) => void
   return (
     <section className="runway" aria-labelledby="rw-title">
       <div className="rwhead">
-        <h2 id="rw-title">المواعيد الجاية خلال 4 شهور</h2>
-        <span className="hint">اليوم عاليمين، وكل ما رحت شمال بيبعد الموعد.</span>
+        <h2 id="rw-title">المواعيد الجاية</h2>
+        <span className="hint">الـ 4 شهور الجاية، اليوم عاليمين</span>
       </div>
       <div className="rw" ref={wrap}>
         <div className="rwi" style={{ width: W, height: 44 + used * LANE_H + 10 }}>
