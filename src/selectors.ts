@@ -1,0 +1,43 @@
+import type { Funding } from "./useFunding";
+import { daysLeft } from "./lib/dates";
+import { noEquity } from "./lib/text";
+import type { Item, MarkState, View } from "./types";
+
+export const stateOf = (f: Funding, key: string): MarkState | "" => f.marks[key]?.state ?? "";
+
+/** The rows shown on a list tab. */
+export function listRows(view: View, f: Funding, me: string): Item[] {
+  const st = (k: string) => stateOf(f, k);
+  if (view === "open") return f.items.filter((o) => o._k === "open" && !["ignored", "later"].includes(st(o.key)));
+  if (view === "mine") return f.items.filter((o) => f.owners[o.key] === me && o._k !== "closed");
+  if (view === "later") {
+    const marked = f.items.filter((o) => st(o.key) === "later");
+    const have = new Set(marked.map((o) => o.key));
+    return [...marked, ...f.items.filter((o) => o._k === "watch" && !have.has(o.key) && st(o.key) !== "ignored")];
+  }
+  return f.items.filter((o) => st(o.key) === view);
+}
+
+export interface Filters { q: string; type: string; ver: string; noEq: boolean; sort: "deadline" | "fit" | "new" }
+export const NO_FILTERS: Filters = { q: "", type: "", ver: "", noEq: false, sort: "deadline" };
+
+/** Tabs where the search and filter bar is shown. */
+export const FILTERABLE: View[] = ["open", "interested", "mine"];
+
+export function filteredRows(view: View, f: Funding, me: string, flt: Filters): Item[] {
+  const q = flt.q.trim().toLowerCase();
+  const useFilters = FILTERABLE.includes(view);
+  const rows = listRows(view, f, me).filter((o) =>
+    !useFilters || (
+      (!q || [o.name, o.organiser, o.eligibility, o.region, o.type, o.amount, o.why, o.reason, o.detail].join(" ").toLowerCase().includes(q))
+      && (!flt.type || o.type === flt.type)
+      && (!flt.ver || o.verification === flt.ver)
+      && (!flt.noEq || noEquity(o))
+    ));
+  const dl = (o: Item) => { const d = daysLeft(o.deadline); return d === null || d < 0 ? 1e9 : d; };
+  const fit = (o: Item) => o.fit ?? 0;
+  if (view === "applied") return rows.sort((a, b) => String(f.marks[b.key]?.at).localeCompare(String(f.marks[a.key]?.at)));
+  if (flt.sort === "fit") return rows.sort((a, b) => fit(b) - fit(a) || dl(a) - dl(b));
+  if (flt.sort === "new") return rows.sort((a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || dl(a) - dl(b));
+  return rows.sort((a, b) => dl(a) - dl(b) || fit(b) - fit(a));
+}
