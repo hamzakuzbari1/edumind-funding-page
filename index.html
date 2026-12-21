@@ -6,6 +6,14 @@
 <title>فرص تمويل EduMind</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#15201f">
+<meta name="application-name" content="فرص EduMind">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فرص EduMind">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -224,8 +232,22 @@ textarea{width:100%;min-height:92px;background:var(--bg2);border:1px solid var(-
 /* login, toast */
 .login{max-width:440px;margin:9vh auto 12vh;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
 .login h2{margin:0 0 6px;font-size:24px}
-.login input{width:100%;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:10px 12px;min-height:48px;margin:16px 0 10px;direction:ltr;text-align:left}
+.login input{width:100%;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:10px 12px;min-height:48px;direction:ltr;text-align:left}
 .login .btn{width:100%;min-height:48px}
+.seg{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px;margin:14px 0 0}
+.seg button{flex:1;background:none;border:0;border-radius:7px;min-height:40px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:500}
+.login label{display:block;font-size:14px;color:var(--muted);margin-top:14px}
+.login label+input{margin-top:6px}
+.login input{margin:14px 0 0}
+.login .btn.main{margin-top:16px}
+.login .alt{margin-top:14px;text-align:center}
+.msg{margin:12px 0 0;font-size:14.5px;min-height:1.4em}.msg.bad{color:var(--rose)}.msg.good{color:var(--mint)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:rgb(5 10 9 / .65)}
+dialog h2{margin:0 0 4px;font-size:20px}
+dialog input{width:100%;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:10px 12px;min-height:46px;margin-top:6px;direction:ltr;text-align:left}
+dialog .row2{display:flex;gap:8px;margin-top:16px}
 .toast{position:fixed;inset-inline:16px;bottom:16px;margin:0 auto;max-width:440px;background:var(--ink);color:var(--bg);z-index:9;
   border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgb(0 0 0 / .4)}
 .toast button{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:36px;font-weight:500}
@@ -255,7 +277,7 @@ textarea{width:100%;min-height:92px;background:var(--bg2);border:1px solid var(-
       <h1>فرص تمويل EduMind</h1>
       <p class="updated" id="updated">عم يحمّل…</p>
     </div>
-    <div class="who" id="who-bar" hidden><span id="who-email" dir="ltr"></span><button id="logout">طلاع</button></div>
+    <div class="who" id="who-bar" hidden><span id="who-email" dir="ltr"></span><button id="pw-open">كلمة السر</button><button id="logout">طلاع</button></div>
   </div>
   <p class="summary" id="summary" hidden></p>
   <section class="runway" id="runway" hidden aria-labelledby="rw-title">
@@ -266,14 +288,32 @@ textarea{width:100%;min-height:92px;background:var(--bg2);border:1px solid var(-
 </div></header>
 
 <section class="wrap" id="login" hidden><div class="login">
-  <h2>دخول</h2>
-  <p class="hint">اكتب إيميلك، وبيوصلك رابط دخول. بس الإيميلات المسموحة بتشوف الصفحة.</p>
+  <h2>فرص تمويل EduMind</h2>
+  <p class="hint">صفحة خاصة بالفريق. ادخل بإيميلك وكلمة سر، وبيضل جهازك مسجّل دخول.</p>
+  <div class="seg" role="group" aria-label="نوع الدخول">
+    <button type="button" id="m-in" aria-pressed="true">دخول</button>
+    <button type="button" id="m-up" aria-pressed="false">حساب جديد</button>
+  </div>
   <form id="login-form">
-    <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required aria-label="الإيميل">
-    <button class="btn main" type="submit" id="login-btn">ابعتلي رابط الدخول</button>
+    <label for="login-email">الإيميل</label>
+    <input type="email" id="login-email" placeholder="you@example.com" autocomplete="username" required>
+    <label for="login-pass">كلمة السر</label>
+    <input type="password" id="login-pass" autocomplete="current-password" minlength="8" required>
+    <button class="btn main" type="submit" id="login-btn">دخول</button>
   </form>
-  <p class="hint" id="login-msg" style="margin-top:12px"></p>
+  <p class="msg" id="login-msg" role="status"></p>
+  <p class="alt"><button class="linkbtn" type="button" id="m-link">ابعتلي رابط دخول عالإيميل بدل كلمة السر</button></p>
 </div></section>
+
+<dialog id="pw-dlg">
+  <form id="pw-form" method="dialog">
+    <h2>كلمة السر</h2>
+    <p class="hint">حطّ كلمة سر جديدة، وبتدخل فيها بعدين بدون رابط. 8 أحرف على الأقل.</p>
+    <input type="password" id="pw-new" autocomplete="new-password" minlength="8" required aria-label="كلمة السر الجديدة">
+    <p class="msg" id="pw-msg" role="status"></p>
+    <div class="row2"><button class="btn main" type="submit" id="pw-save">احفظ</button><button class="btn" type="button" id="pw-cancel">إلغاء</button></div>
+  </form>
+</dialog>
 
 <main class="wrap" id="app" hidden>
   <nav class="tabs" role="tablist" id="tabs" aria-label="الأقسام">
@@ -929,7 +969,7 @@ new MutationObserver(() => { for (const c of document.querySelectorAll('.stack t
   const SB_URL = "https://spxxxnsykxqaalfxsuyd.supabase.co", SB_KEY = "sb_publishable_j0sBWPlCj5S237xq6cJBFA_91L6RjMe";
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
-  const showLogin = msg => { $("login").hidden = false; $("app").hidden = true; $("who-bar").hidden = true; $("summary").hidden = true; $("runway").hidden = true; $("updated").textContent = ""; if (msg) $("login-msg").textContent = msg; };
+  const showLogin = msg => { document.querySelector(".top").hidden = true; $("login").hidden = false; $("app").hidden = true; $("who-bar").hidden = true; $("summary").hidden = true; $("runway").hidden = true; $("updated").textContent = ""; if (msg) say(msg, "bad"); };
 
   async function loadAll() {
     const {data: row, error} = await sb.from("funding_data").select("data,updated_at").eq("id", "main").maybeSingle();
@@ -968,26 +1008,72 @@ new MutationObserver(() => { for (const c of document.querySelectorAll('.stack t
     if (!session) { showLogin(); return; }
     me = session.user.email || "";
     $("who-email").textContent = me; $("who-bar").hidden = false;
-    $("login").hidden = true; $("app").hidden = false;
+    $("login").hidden = true; $("app").hidden = false; document.querySelector(".top").hidden = false;
     await loadAll();
   }
   sb && sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !me) start(); if (ev === "SIGNED_OUT") { me = null; D = null; showLogin(); } });
 
+  let mode = "in";
+  const setMode = m => {
+    mode = m;
+    $("m-in").setAttribute("aria-pressed", m === "in"); $("m-up").setAttribute("aria-pressed", m === "up");
+    $("login-btn").textContent = m === "in" ? "دخول" : "سوّي الحساب";
+    $("login-pass").autocomplete = m === "in" ? "current-password" : "new-password";
+    $("login-msg").textContent = ""; $("login-msg").className = "msg";
+  };
+  const say = (t, kind) => { $("login-msg").textContent = t; $("login-msg").className = "msg " + (kind || ""); };
+  const authErr = e => {
+    const m = e.message || "";
+    if (/invalid login/i.test(m)) return "الإيميل أو كلمة السر غلط.";
+    if (/already registered|already been registered/i.test(m)) return "في حساب بهالإيميل. اكبس «دخول». وإذا دخلت قبل برابط الإيميل وما حطيت كلمة سر، اطلب رابط دخول وبعدين اضغط «كلمة السر» فوق.";
+    if (/database error|signups not allowed|not allowed|otp_disabled/i.test(m)) return "الإيميل هاد مش مسموح.";
+    if (/password/i.test(m)) return "كلمة السر لازم تكون 8 أحرف على الأقل.";
+    if (/rate|too many|seconds/i.test(m)) return "محاولات كتير. استنى دقيقة وجرّب.";
+    if (/email not confirmed/i.test(m)) return "الإيميل لسا ما انأكّد. افتح رابط التأكيد يلي وصلك.";
+    return "ما زبط: " + m;
+  };
+  $("m-in").addEventListener("click", () => setMode("in"));
+  $("m-up").addEventListener("click", () => setMode("up"));
   $("login-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const email = $("login-email").value.trim();
+    const email = $("login-email").value.trim(), password = $("login-pass").value;
     if (!email || !sb) return;
-    $("login-btn").disabled = true; $("login-msg").textContent = "عم ابعت…";
-    const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname}});
+    $("login-btn").disabled = true; say("عم يتأكد…");
+    if (mode === "in") {
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if (error) say(authErr(error), "bad");
+    } else {
+      const {data, error} = await sb.auth.signUp({email, password});
+      if (error) say(authErr(error), "bad");
+      else if (!data.session) say("إذا الإيميل مسموح، بعتنالك رابط تأكيد. افتحه وبعدين اكبس «دخول». وإذا كان عندك حساب قديم اكبس «دخول».", "good");
+    }
     $("login-btn").disabled = false;
-    $("login-msg").textContent = error ? "ما زبط: " + (/signups not allowed|not found|otp_disabled/i.test(error.message) ? "الإيميل هاد مش مسموح." : error.message)
-      : "بعتنالك رابط عالإيميل. افتحه من نفس الجهاز.";
+  });
+  $("m-link").addEventListener("click", async () => {
+    const email = $("login-email").value.trim();
+    if (!email || !sb) { say("اكتب إيميلك أول.", "bad"); $("login-email").focus(); return; }
+    say("عم ابعت…");
+    const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+    if (error) say(authErr(error), "bad"); else say("بعتنالك رابط عالإيميل. افتحه من نفس الجهاز.", "good");
+  });
+  $("pw-open").addEventListener("click", () => { $("pw-new").value = ""; $("pw-msg").textContent = ""; $("pw-dlg").showModal(); $("pw-new").focus(); });
+  $("pw-cancel").addEventListener("click", () => $("pw-dlg").close());
+  $("pw-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const password = $("pw-new").value;
+    if (password.length < 8) { $("pw-msg").textContent = "8 أحرف على الأقل."; $("pw-msg").className = "msg bad"; return; }
+    $("pw-save").disabled = true;
+    const {error} = await sb.auth.updateUser({password});
+    $("pw-save").disabled = false;
+    if (error) { $("pw-msg").textContent = authErr(error); $("pw-msg").className = "msg bad"; return; }
+    $("pw-dlg").close(); toast("انحفظت كلمة السر. فيك تدخل فيها من أي جهاز.", null);
   });
   $("logout").addEventListener("click", () => sb.auth.signOut());
 
   setInterval(() => { if (me && !document.hidden && !cur) loadMine().then(render); }, 60000);
   document.addEventListener("visibilitychange", () => { if (me && !document.hidden) loadMine().then(render); });
 
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   start();
 }
 </script>
