@@ -5,171 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فرص تمويل EduMind</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#15201f">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#151311,#ece8e2);
-  --muted:light-dark(#5f5a53,#a39d94);--line:light-dark(#d3cec6,#35312c);--soft:light-dark(#f3f1ed,#1c1a17);
-  --acc:light-dark(#c8371e,#ff7a5c);--acc-soft:light-dark(#f7e3de,#3a1d16);
-  --ok:light-dark(#2f6b3a,#86c995);--ok-soft:light-dark(#e3efe4,#1d2e20);
-  --warn:light-dark(#8a5a00,#e8b55a);--warn-soft:light-dark(#f6ecd8,#33280f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+  --bg:#15201f;--bg2:#192625;--panel:#1e2c2a;--raise:#253633;--line:#30443f;--line2:#3d554e;
+  --field:#5e786f;--ink:#edf0ea;--muted:#a6b4ae;--faint:#82948d;
+  --amber:#f2b64e;--amber-ink:#1d1606;--amber-soft:rgb(242 182 78 / .14);
+  --rose:#ff917f;--rose-soft:rgb(255 145 127 / .14);
+  --mint:#8fd8b5;--mint-soft:rgb(143 216 181 / .13);
+  --sky:#98c0f0;--sky-soft:rgb(152 192 240 / .13);
+  --kufi:"Reem Kufi","Readex Pro",sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.lock{overflow:hidden}
-.band{padding-block:clamp(20px,3.5vw,44px);padding-inline:max(5vw,16px)}
-.in{max-width:1180px;margin:0 auto}
-h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 8px;font-weight:700}
-.lede{color:var(--muted);margin:0;font-size:15px}
-.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
-.fig b{display:block;font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:600}
-.fig span{color:var(--muted);font-size:14px}
-.fig.hot b{color:var(--acc)}
-.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:16px}
-.tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-  font:inherit;color:var(--muted);padding:10px 12px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
-.tabs i{font-style:normal;font-size:13px;color:var(--muted);margin-inline-start:4px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-input,select,button,textarea{font:inherit;font-size:16px}
-.bar input[type=search],.bar select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
-.bar input[type=search]{flex:1 1 220px}
-.bar label{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:15px;min-height:44px}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4.5vw,16px)}
+h1,.phead h2,.calbar h2,.login h2{font-family:var(--kufi);letter-spacing:0}
+h2,h3{font-weight:600}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{padding-block:clamp(22px,4vw,44px) 0}
+.toprow{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(31px,4.8vw,49px);line-height:1.1;margin:0;font-weight:700}
+.updated{color:var(--muted);margin:8px 0 0;font-size:14.5px}
+.who{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.who button{background:none;border:1px solid var(--line2);border-radius:8px;padding:5px 12px;min-height:36px;cursor:pointer}
+.who button:hover{border-color:var(--muted)}
+.summary{font-size:clamp(17px,2vw,20px);line-height:1.6;margin:22px 0 0;max-width:62ch;color:var(--ink)}
+.summary b{font-weight:600}.summary .hot{color:var(--rose)}
+
+/* runway */
+.runway{margin-top:22px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 0 0}
+.rwhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-inline:16px;flex-wrap:wrap}
+.rwhead h2{margin:0;font-size:18px}
+.rw{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding-bottom:4px}
+.rwi{position:relative;margin-inline:auto}
+.axis{position:absolute;inset-inline:8px;bottom:30px;height:2px;background:var(--line2);border-radius:2px}
+.tick{position:absolute;bottom:6px;font-size:12.5px;color:var(--faint);transform:translateX(50%);white-space:nowrap}
+.tick::before{content:"";position:absolute;bottom:20px;left:50%;width:1px;height:8px;background:var(--line2)}
+.tick.now{color:var(--ink);font-weight:500;transform:none}
+.tick.now::before{left:auto;right:0;width:2px;height:14px;bottom:18px;background:var(--ink)}
+.mk{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:0;max-width:176px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:9px;padding:4px 9px 5px;cursor:pointer;text-align:start;line-height:1.3}
+.mk.flip{align-items:flex-end;text-align:end}
+.mk .lb{font-size:13.5px;font-weight:500;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mk .dd{font-size:12px;color:var(--muted)}
+.mk::before{content:"";position:absolute;top:100%;inset-inline-start:-1px;width:2px;height:var(--h);background:currentColor;opacity:.55}
+.mk.flip::before{inset-inline-start:auto;inset-inline-end:-1px}
+.mk::after{content:"";position:absolute;top:calc(100% + var(--h) - 4px);inset-inline-start:-4px;width:8px;height:8px;border-radius:50%;background:currentColor}
+.mk.flip::after{inset-inline-start:auto;inset-inline-end:-4px}
+.mk.soon{color:var(--rose);border-color:rgb(255 145 127 / .45)}.mk.mid{color:var(--amber);border-color:rgb(242 182 78 / .4)}.mk.far{color:var(--mint)}
+.mk .lb{color:var(--ink)}
+.mk:hover{background:var(--raise)}
+.mk.mine .lb::after{content:" ●";color:var(--amber);font-size:10px;vertical-align:middle}
+.rwfoot{padding:8px 16px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rwfoot button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* tabs and filters */
+main{padding-block:26px 60px}
+.tabs{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-bottom:18px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.tabs.more{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 48px);mask-image:linear-gradient(to left,transparent 0,#000 48px)}
+.tabs button{flex:none;background:none;border:0;border-radius:8px;color:var(--muted);padding:8px 13px;min-height:42px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--raise);color:var(--ink);font-weight:500}
+.tabs i{font-style:normal;font-size:12.5px;color:var(--faint);margin-inline-start:5px}
+.tabs button[aria-selected=true] i{color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search],.bar select{background:var(--panel);border:1px solid var(--field);border-radius:10px;padding:8px 12px;min-height:44px}
+.bar input[type=search]{flex:1 1 240px}
+.bar input::placeholder,textarea::placeholder,.addrow input::placeholder{color:var(--faint)}
+.bar label{display:inline-flex;gap:7px;align-items:center;color:var(--muted);font-size:15px;min-height:44px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--amber);width:18px;height:18px}
 .count{color:var(--muted);font-size:14px;margin:0 0 8px}
-.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;padding:14px 16px;border-top:1px solid var(--line);align-items:start}
+.vhint{margin:-4px 0 12px}
+
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:12px 16px;padding:16px 18px;border-top:1px solid var(--line);align-items:start}
 .row:first-child{border-top:0}
-.days{text-align:center;border-radius:10px;padding:6px 4px;background:var(--soft);color:var(--muted);font-size:12.5px;line-height:1.3}
-.days b{display:block;font-size:24px;color:var(--ink);font-weight:600}
-.days.soon{background:var(--acc-soft);color:var(--acc)}.days.soon b{color:var(--acc)}
-.days.mid{background:var(--warn-soft);color:var(--warn)}.days.mid b{color:var(--warn)}
-.days.small b{font-size:16px}
-.name{font-weight:600;font-size:16.5px;margin:0;line-height:1.4}
-.name button{all:unset;cursor:pointer}.name button:hover{text-decoration:underline}
-.name button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.org{color:var(--muted);font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.tag{font-size:13px;padding:1px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
-.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
-.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
-.tag.new{background:var(--acc-soft);color:var(--acc);border-color:transparent;font-weight:600}
-.tag.mine{background:var(--ink);color:var(--bg);border-color:transparent}
-.amt{margin-top:6px;font-size:15px}
-.meta{font-size:13.5px;color:var(--muted);margin-top:6px}
+.days{text-align:center;border-radius:12px;padding:8px 4px 7px;background:var(--bg2);color:var(--muted);font-size:12.5px;line-height:1.3}
+.days b{display:block;font-size:26px;line-height:1.15;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.days.soon{background:var(--rose-soft);color:var(--rose)}.days.soon b{color:var(--rose)}
+.days.mid{background:var(--amber-soft);color:var(--amber)}.days.mid b{color:var(--amber)}
+.days.small b{font-size:16px;padding-block:4px}
+.name{font-family:var(--body);font-weight:500;font-size:17.5px;margin:0;line-height:1.4}
+.name button{all:unset;cursor:pointer}.name button:hover{color:var(--amber)}
+.name button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.org{color:var(--muted);font-size:14.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.tag.ok{background:var(--mint-soft);color:var(--mint);border-color:transparent}
+.tag.warn{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.new{background:var(--sky-soft);color:var(--sky);border-color:transparent;font-weight:500}
+.tag.mine{background:var(--amber);color:var(--amber-ink);border-color:transparent;font-weight:500}
+.tag.who{color:var(--ink);border-color:var(--line2)}
+.amt{margin-top:8px;font-size:15.5px}
+.meta{font-size:13.5px;color:var(--faint);margin-top:6px}
+.prog{display:inline-flex;align-items:center;gap:6px}
+.prog i{display:inline-block;width:56px;height:5px;border-radius:5px;background:var(--line);overflow:hidden;vertical-align:middle}
+.prog i::after{content:"";display:block;height:100%;width:var(--p);background:var(--mint)}
+.marks{display:flex;flex-wrap:wrap;gap:6px;grid-column:2;grid-row:2}
+.row>.days{grid-row:1/span 2}
+.row>.acts{grid-column:3;grid-row:1/span 2}
+.marks button{background:none;border:1px solid var(--field);border-radius:999px;padding:4px 13px;min-height:36px;font-size:14px;color:var(--muted);cursor:pointer}
+.marks button:hover{color:var(--ink);border-color:var(--muted)}
+.marks button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.marks .quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
 .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.acts a,.acts button,.pbtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border-radius:9px;
-  border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-size:14.5px;cursor:pointer;white-space:nowrap}
-.acts .open,.pbtn.main{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1a0d09);font-weight:600}
-.acts button[aria-pressed=true],.pbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.empty{padding:36px 20px;text-align:center;color:var(--muted)}
-.feed h3{font-size:17px;margin:22px 0 8px}.feed h3:first-child{margin-top:0}
-.feed .item{display:block;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:6px;color:var(--ink);cursor:pointer}
-.feed .item b{display:block;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--raise);color:var(--ink);text-decoration:none;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:500}
+.btn.main:hover{background:#f6c46a}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+
+/* feed, reports, closed */
+.feed h3{font-size:17px;margin:24px 0 8px;color:var(--muted)}.feed h3:first-child{margin-top:0}
+.feed .item{display:block;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 15px;margin-bottom:6px;cursor:pointer}
+.feed .item:hover{border-color:var(--line2);background:var(--raise)}
+.feed .item b{display:block;font-weight:500}
 .feed .item span{color:var(--muted);font-size:14.5px}
 .reports{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px}
 .rl{display:flex;flex-direction:column;gap:4px}
-.rl button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;text-align:start;cursor:pointer}
-.rl button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
-.md{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
-.md h2,.md h3,.md h4{margin:18px 0 6px;line-height:1.3}.md h2{font-size:19px}.md h3{font-size:17px}.md h4{font-size:16px}
-.md>:first-child{margin-top:0}.md a{color:var(--acc);overflow-wrap:anywhere}.md ul{padding-inline-start:20px}
+.rl button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;text-align:start;cursor:pointer}
+.rl button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);font-weight:500}
+.md{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;line-height:1.75}
+.md h2,.md h3,.md h4{margin:22px 0 6px;line-height:1.35}.md h2{font-size:21px}.md h3{font-size:18px;color:var(--amber)}.md h4{font-size:16px}
+.md>:first-child{margin-top:0}.md p{margin:6px 0}.md a{color:var(--sky);overflow-wrap:anywhere}.md ul{padding-inline-start:20px;margin:6px 0}
+.md li{margin:3px 0}.md strong{font-weight:600}.md code{background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:.92em}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
-th{color:var(--muted);font-weight:600}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:500}
 td button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.shade{position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:5}
-.panel{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(760px,100%);background:var(--bg);z-index:6;
-  overflow-y:auto;box-shadow:0 0 40px rgb(0 0 0 / .25);padding:0 0 40px}
-.phead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;gap:12px;align-items:start;z-index:1}
-.phead h2{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.25;flex:1}
-.close{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;color:var(--ink);font-size:20px}
-.pbody{padding:16px max(4vw,16px);display:flex;flex-direction:column;gap:16px}
-.pacts{display:flex;flex-wrap:wrap;gap:8px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.fact span{display:block;color:var(--muted);font-size:13px}
-.fact b{font-weight:600;font-size:15.5px}
-.fact.wide{grid-column:1/-1}
-.box h3{margin:0 0 8px;font-size:17px}
-.log{list-style:none;margin:0;padding:0;border-inline-start:2px solid var(--line)}
-.log li{position:relative;padding:0 16px 12px}
-.log li::before{content:"";position:absolute;inset-inline-start:-7px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
-.log time{display:block;font-weight:600;font-size:14px}
-.notes{display:flex;flex-direction:column;gap:8px}
-.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.note .by{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
-.note .by button{all:unset;cursor:pointer;color:var(--acc)}
-.note p{margin:4px 0 0;white-space:pre-wrap}
-textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
-.toast{position:fixed;inset-inline:16px;bottom:16px;margin:0 auto;max-width:420px;background:var(--ink);color:var(--bg);z-index:9;
-  border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px}
-.toast button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px}
-.hint{font-size:13.5px;color:var(--muted);margin:0}
-.login{max-width:440px;margin:8vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
-.login h2{margin:0 0 6px;font-size:22px}
-.login input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;margin:14px 0 10px;direction:ltr;text-align:left}
-.login .pbtn{width:100%;min-height:46px}
-.who-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted)}
-.who-bar button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:4px 10px;cursor:pointer;min-height:34px}
-.calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.calbar h2{margin:0 8px;font-size:22px;flex:1;min-width:140px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:14px;color:var(--muted)}
-.legend label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+
+/* calendar */
+.calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.calbar h2{margin:0 8px;font-size:24px;flex:1;min-width:150px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.legend label{display:inline-flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-.dot.deadline{background:var(--acc)}.dot.new{background:var(--ok)}.dot.update{background:var(--muted)}.dot.open{background:var(--warn)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--line);gap:1px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.cal .wd{background:var(--soft);color:var(--muted);font-size:13px;text-align:center;padding:6px 2px}
-.cal .d{background:var(--panel);min-height:104px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:start;border:0;color:var(--ink);font:inherit}
-.cal .d.out{background:var(--soft);color:var(--muted)}
-.cal .d.today .n{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 7px}
-.cal .d[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}
-.cal .n{font-size:13.5px;font-weight:600;align-self:flex-start}
-.cal .ev{font-size:12.5px;line-height:1.3;padding:2px 6px;border-radius:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ev.deadline{background:var(--acc-soft);color:var(--acc);font-weight:600}.ev.new{background:var(--ok-soft);color:var(--ok)}
-.ev.update{background:var(--soft);color:var(--muted)}.ev.open{background:var(--warn-soft);color:var(--warn)}
+.dot.deadline{background:var(--rose)}.dot.new{background:var(--sky)}.dot.update{background:var(--faint)}.dot.open{background:var(--amber)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--line);gap:1px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cal .wd{background:var(--bg2);color:var(--muted);font-size:13px;text-align:center;padding:7px 2px}
+.cal .d{background:var(--panel);min-height:108px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:start;border:0}
+.cal .d:hover{background:var(--raise)}
+.cal .d.out{background:var(--bg2);color:var(--faint)}
+.cal .d.today .n{background:var(--amber);color:var(--amber-ink);border-radius:999px;padding:0 8px}
+.cal .d[aria-pressed=true]{outline:2px solid var(--amber);outline-offset:-2px}
+.cal .n{font-size:13.5px;font-weight:500;align-self:flex-start}
+.cal .ev{font-size:12.5px;line-height:1.35;padding:2px 6px;border-radius:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev.deadline{background:var(--rose-soft);color:var(--rose);font-weight:500}.ev.new{background:var(--sky-soft);color:var(--sky)}
+.ev.update{background:var(--bg2);color:var(--muted)}.ev.open{background:var(--amber-soft);color:var(--amber)}
 .cal .more{font-size:12px;color:var(--muted)}
 .cal .dots{display:none;gap:3px;flex-wrap:wrap}
-.dayitem{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;color:var(--ink);cursor:pointer;font:inherit}
-.dayitem b{font-weight:600}.dayitem span{color:var(--muted);font-size:14px}
-@media(max-width:700px){.cal .d{min-height:58px;padding:4px}.cal .ev,.cal .more{display:none}.cal .dots{display:flex}.calbar h2{font-size:19px}}
-[hidden]{display:none!important}
-@media(max-width:640px){
-  .row{grid-template-columns:62px minmax(0,1fr)}
-  .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
-  .acts a,.acts button{flex:1 1 auto}
-  .reports{grid-template-columns:1fr}.rl{flex-direction:row;overflow-x:auto}.rl button{flex:none}
+.calday{margin-top:16px}
+.calday h3{margin:0 0 8px;font-size:18px}
+.dayitem{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:6px;cursor:pointer}
+.dayitem:hover{background:var(--raise)}
+.dayitem b{font-weight:500}.dayitem span{color:var(--muted);font-size:14px}
+
+/* details panel */
+.shade{position:fixed;inset:0;background:rgb(5 10 9 / .6);z-index:5}
+.panel{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(780px,100%);background:var(--bg);z-index:6;
+  overflow-y:auto;box-shadow:0 0 0 1px var(--line),0 20px 60px rgb(0 0 0 / .45);padding:0 0 48px}
+@media (prefers-reduced-motion:no-preference){.panel:not([hidden]){animation:slide .22s ease-out}@keyframes slide{from{transform:translateX(24px)}}}
+.phead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px max(4vw,18px);display:flex;gap:12px;align-items:flex-start;z-index:1}
+.phead h2{margin:0;font-size:clamp(21px,3vw,28px);line-height:1.3;flex:1}
+.phead .org{margin-top:2px}
+.close{flex:none;background:var(--panel);border:1px solid var(--line2);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font-size:22px;line-height:1}
+.pbody{padding:18px max(4vw,18px);display:flex;flex-direction:column;gap:18px}
+.pacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.fact span{display:block;color:var(--muted);font-size:13px}
+.fact b{font-weight:500;font-size:15.5px}
+.fact small{display:block;color:var(--amber);font-size:13px;margin-top:2px}
+.fact.wide{grid-column:1/-1}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.sec h3{margin:0 0 10px;font-size:18px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sechead h3{margin:0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+.owner select{width:100%;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:8px 12px;min-height:44px}
+.calbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tasks li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:8px}
+.tasks li:hover{background:var(--bg2)}
+.tasks label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:32px}
+.tasks li.done label span{color:var(--faint);text-decoration:line-through}
+.tasks .x{all:unset;cursor:pointer;color:var(--faint);padding:4px 8px;border-radius:6px;font-size:18px;line-height:1}
+.tasks .x:hover{color:var(--rose)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:8px 12px;min-height:44px}
+.linkbtn{all:unset;cursor:pointer;color:var(--sky);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.log{list-style:none;margin:0;padding:0;border-inline-start:2px solid var(--line2)}
+.log li{position:relative;padding:0 18px 14px}
+.log li::before{content:"";position:absolute;inset-inline-start:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.log time{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+.notes{display:flex;flex-direction:column;gap:8px}
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.note .by{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.note .by button{all:unset;cursor:pointer;color:var(--rose)}
+.note p{margin:4px 0 0;white-space:pre-wrap}
+textarea{width:100%;min-height:92px;background:var(--bg2);border:1px solid var(--field);border-radius:12px;padding:10px 13px;resize:vertical;margin-top:10px}
+
+/* login, toast */
+.login{max-width:440px;margin:9vh auto 12vh;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.login h2{margin:0 0 6px;font-size:24px}
+.login input{width:100%;background:var(--bg2);border:1px solid var(--field);border-radius:10px;padding:10px 12px;min-height:48px;margin:16px 0 10px;direction:ltr;text-align:left}
+.login .btn{width:100%;min-height:48px}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin:0 auto;max-width:440px;background:var(--ink);color:var(--bg);z-index:9;
+  border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgb(0 0 0 / .4)}
+.toast button{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:36px;font-weight:500}
+
+@media(max-width:760px){
+  .work{grid-template-columns:1fr}
+  .cal .d{min-height:58px;padding:4px}.cal .ev,.cal .more{display:none}.cal .dots{display:flex}.calbar h2{font-size:20px}
 }
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:640px){
+  .row{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px}
+  .row>.days{grid-row:auto}
+  .marks{grid-column:1/-1;grid-row:auto;gap:5px}.marks button{padding:4px 11px;font-size:13.5px}
+  .row>.acts{grid-column:1/-1;grid-row:auto;flex-direction:row}
+  .mk .lb{font-size:12.5px}
+  .acts .btn{flex:1 1 0}
+  .reports{grid-template-columns:1fr}.rl{flex-direction:row;overflow-x:auto}.rl button{flex:none}
+  table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.6em;color:var(--muted)}
+  .stack td:empty{display:none}
+}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band"><div class="in">
-  <h1>فرص تمويل EduMind</h1>
-  <p class="lede" id="updated">عم يحمّل…</p>
-  <div class="figs" id="figs"></div>
-  <div class="who-bar" id="who-bar" hidden><span id="who-email" dir="ltr"></span><button id="logout">طلاع</button></div>
+<header class="top"><div class="wrap">
+  <div class="toprow">
+    <div>
+      <h1>فرص تمويل EduMind</h1>
+      <p class="updated" id="updated">عم يحمّل…</p>
+    </div>
+    <div class="who" id="who-bar" hidden><span id="who-email" dir="ltr"></span><button id="logout">طلاع</button></div>
+  </div>
+  <p class="summary" id="summary" hidden></p>
+  <section class="runway" id="runway" hidden aria-labelledby="rw-title">
+    <div class="rwhead"><h2 id="rw-title">المواعيد الجاية خلال 4 شهور</h2><span class="hint">اليوم عاليمين، وكل ما رحت شمال بيبعد الموعد.</span></div>
+    <div class="rw" id="rw"><div class="rwi" id="rwi"></div></div>
+    <div class="rwfoot" id="rwfoot"></div>
+  </section>
 </div></header>
 
-<section class="band" id="login" hidden><div class="login">
+<section class="wrap" id="login" hidden><div class="login">
   <h2>دخول</h2>
   <p class="hint">اكتب إيميلك، وبيوصلك رابط دخول. بس الإيميلات المسموحة بتشوف الصفحة.</p>
   <form id="login-form">
     <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required aria-label="الإيميل">
-    <button class="pbtn main" type="submit" id="login-btn">ابعتلي رابط الدخول</button>
+    <button class="btn main" type="submit" id="login-btn">ابعتلي رابط الدخول</button>
   </form>
-  <p class="hint" id="login-msg" style="margin-top:10px"></p>
+  <p class="hint" id="login-msg" style="margin-top:12px"></p>
 </div></section>
 
-<main class="band" style="padding-top:0" id="app" hidden><div class="in">
-  <nav class="tabs" role="tablist" id="tabs">
+<main class="wrap" id="app" hidden>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="الأقسام">
     <button role="tab" data-v="open" aria-selected="true">الفرص <i id="n-open"></i></button>
+    <button role="tab" data-v="mine" aria-selected="false">شغلي <i id="n-mine"></i></button>
     <button role="tab" data-v="updates" aria-selected="false">آخر التحديثات <i id="n-updates"></i></button>
     <button role="tab" data-v="calendar" aria-selected="false">التقويم</button>
     <button role="tab" data-v="applied" aria-selected="false">قدّمنا عليها <i id="n-applied"></i></button>
@@ -190,9 +299,9 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       <select id="sort" aria-label="الترتيب">
         <option value="deadline">أقرب موعد</option><option value="fit">الأنسب إلنا</option><option value="new">الأجدد</option>
       </select>
-      <label><input type="checkbox" id="f-noeq"> بلا حصة</label>
+      <label><input type="checkbox" id="f-noeq"> بلا حصة من الشركة</label>
     </div>
-    <p class="hint" id="vhint" hidden></p>
+    <p class="hint vhint" id="vhint" hidden></p>
     <p class="count" id="count"></p>
     <div class="list" id="list"></div>
   </section>
@@ -201,10 +310,11 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
 
   <section id="v-calendar" hidden>
     <div class="calbar">
-      <button class="pbtn" id="cal-prev" aria-label="الشهر يلي قبل">‹ قبل</button>
+      <button class="btn" id="cal-prev" aria-label="الشهر يلي قبل">‹ قبل</button>
       <h2 id="cal-title"></h2>
-      <button class="pbtn" id="cal-next" aria-label="الشهر يلي بعد">بعد ›</button>
-      <button class="pbtn" id="cal-today">هالشهر</button>
+      <button class="btn" id="cal-next" aria-label="الشهر يلي بعد">بعد ›</button>
+      <button class="btn" id="cal-today">هالشهر</button>
+      <button class="btn" id="cal-ics">حمّل كل المواعيد لتقويمك</button>
     </div>
     <div class="legend">
       <label><input type="checkbox" id="c-deadline" checked> <span class="dot deadline"></span> آخر موعد للتقديم</label>
@@ -213,7 +323,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       <label><input type="checkbox" id="c-open" checked> <span class="dot open"></span> بيفتح التقديم (تقريباً)</label>
     </div>
     <div class="cal" id="cal"></div>
-    <div class="box" id="cal-day" style="margin-top:16px"></div>
+    <div class="calday" id="cal-day"></div>
   </section>
 
   <section id="v-closed" hidden>
@@ -223,42 +333,63 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   <section id="v-reports" hidden>
     <div class="reports"><div class="rl" id="rl"></div><div class="md" id="md"></div></div>
   </section>
-
-  
-</div></main>
+</main>
 
 <div class="shade" id="shade" hidden></div>
 <aside class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="p-title">
-  <div class="phead"><h2 id="p-title" dir="auto"></h2><button class="close" id="p-close" aria-label="سكّر">×</button></div>
+  <div class="phead"><div style="flex:1"><h2 id="p-title" dir="auto"></h2><div class="org" id="p-org" dir="auto"></div></div><button class="close" id="p-close" aria-label="سكّر">×</button></div>
   <div class="pbody">
     <div class="pacts" id="p-acts"></div>
     <div class="facts" id="p-facts"></div>
+    <div class="work" id="p-work">
+      <div class="sec owner">
+        <h3>مين ماسكها</h3>
+        <select id="p-owner" aria-label="مين ماسكها"></select>
+        <div id="p-calwrap">
+          <div class="calbtns">
+            <a class="btn" id="p-gcal" target="_blank" rel="noopener noreferrer">زيدها لـ Google Calendar</a>
+            <button class="btn" id="p-ics">حمّل ملف للتقويم</button>
+          </div>
+          <p class="hint" style="margin-top:8px">ملف التقويم فيه تذكير قبل الموعد بأسبوع.</p>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sechead"><h3>شو بدنا نجهّز</h3><span class="hint" id="t-prog"></span></div>
+        <ul class="tasks" id="p-tasks"></ul>
+        <form class="addrow" id="task-form">
+          <input id="task-text" maxlength="300" placeholder="زيد شغلة، مثلاً: فيديو ديمو دقيقتين" aria-label="شغلة جديدة">
+          <button class="btn" type="submit">زيد</button>
+        </form>
+      </div>
+    </div>
     <div class="md" id="p-detail"></div>
-    <div class="box" id="p-logbox"><h3>سجل التحديثات</h3><ul class="log" id="p-log"></ul></div>
-    <div class="box">
+    <div class="sec" id="p-logbox"><h3>سجل التحديثات</h3><ul class="log" id="p-log"></ul></div>
+    <div class="sec">
       <h3>ملاحظاتنا</h3>
       <div class="notes" id="p-notes"></div>
-      <textarea id="note-text" placeholder="اكتب ملاحظة: شو ناقصنا، مين بيتابع، شو حكينا معهن…" aria-label="ملاحظة جديدة" style="margin-top:8px"></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-        <button class="pbtn main" id="note-save">احفظ الملاحظة</button>
-        <span class="hint">بيشوفها كل مين إلو وصول للصفحة.</span>
+      <textarea id="note-text" placeholder="اكتب ملاحظة: شو ناقصنا، شو حكينا معهن، شو لازم نسأل…" aria-label="ملاحظة جديدة"></textarea>
+      <div style="display:flex;gap:10px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn main" id="note-save">احفظ الملاحظة</button>
+        <span class="hint">بيشوفها كل مين إلو وصول للصفحة، والموظف اليومي بيحاول يجاوب على أسئلتها.</span>
       </div>
     </div>
   </div>
 </aside>
 
-<div class="toast" id="toast" hidden><span id="toast-t"></span><button id="toast-u">تراجع</button></div>
+<div class="toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u">تراجع</button></div>
 
 <script>
+new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(document, {childList: true, subtree: true});
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
   const VER = {verified:["متأكد منها","ok"], check:["بدها تأكيد","warn"]};
   const STATE = {interested:"مهتمين", applied:"قدّمنا", later:"للمستقبل", ignored:"تجاهلناها"};
-  const LISTS = ["open","interested","applied","later","ignored"];
+  const LISTS = ["open","mine","interested","applied","later","ignored"];
+  const STARTER = ["نقرا الشروط والأسئلة الشائعة كاملة", "نتأكد إنو السوريين أو المقيمين بماليزيا بيحقلهن يقدّموا", "نجهّز وصف المشروع بالإنكليزي", "نجهّز الـ pitch deck", "نجهّز فيديو الديمو", "نقدّم قبل الموعد بيومين"];
 
-  let D = null, marks = {}, notes = [], view = "open", db = null, me = null, names = {}, undo = null, toastT = 0, cur = null;
+  let D = null, marks = {}, notes = [], tasks = [], owners = {}, members = [], view = "open", me = null, names = {}, undo = null, toastT = 0, cur = null;
 
   const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
   const daysLeft = iso => {
@@ -273,21 +404,68 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   const all = () => D ? [...D.open.map(o => ({...o, _k:"open"})), ...D.watch.map(o => ({...o, _k:"watch"})), ...D.closed.map(o => ({...o, _k:"closed"}))] : [];
   const byKey = k => all().find(o => o.key === k);
   const notesFor = k => notes.filter(n => n.key === k).sort((a,b) => String(a.at).localeCompare(String(b.at)));
+  const tasksFor = k => tasks.filter(t => t.key === k).sort((a,b) => String(a.at).localeCompare(String(b.at)));
+  const nameOf = e => !e ? "" : e === me ? "أنت" : (names[e] || e.split("@")[0]);
+  const urg = d => d === null || d < 0 ? "" : d <= 14 ? "soon" : d <= 45 ? "mid" : "far";
+  const plural = (n, one, many) => n === 1 ? one : `${n} ${many}`;
 
-  function figs() {
+  // ---------- header summary and runway ----------
+  function summary() {
     const open = D.open.filter(o => !["ignored","later"].includes(stateOf(o.key)));
     const urgent = open.filter(o => { const d = daysLeft(o.deadline); return d !== null && d >= 0 && d <= 14; }).length;
-    const list = [
-      [open.length, "فرصة مفتوحة"],
-      [urgent, "موعدها خلال 14 يوم", urgent ? "hot" : ""],
-      [D.updates.filter(u => u.date === D.today).length, "تحديث اليوم"],
-      [all().filter(o => stateOf(o.key) === "applied").length, "قدّمنا عليها"]
-    ];
-    $("figs").innerHTML = list.map(([n,l,c]) => `<div class="fig ${c||""}"><b>${n}</b><span>${l}</span></div>`).join("");
+    const today = D.updates.filter(u => u.date === D.today).length;
+    const applied = all().filter(o => stateOf(o.key) === "applied").length;
+    const mine = all().filter(o => owners[o.key] === me && stateOf(o.key) !== "ignored").length;
+    const parts = [`عنا <b class="num">${open.length}</b> فرصة مفتوحة`];
+    parts.push(urgent ? `<b class="hot num">${urgent}</b> منها موعدها خلال أسبوعين` : `ولا وحدة موعدها خلال أسبوعين`);
+    let s = parts.join("، ") + ".";
+    s += today ? ` الموظف لقى <b class="num">${today}</b> تحديث اليوم.` : ` ما في تحديثات اليوم.`;
+    if (applied) s += ` قدّمنا على <b class="num">${applied}</b>.`;
+    if (mine) s += ` إنت ماسك <b class="num">${mine}</b>.`;
+    $("summary").innerHTML = s; $("summary").hidden = false;
   }
 
+  function runway() {
+    $("runway").hidden = false;
+    const box = $("rwi"), wrap = $("rw"), SPAN = 120, LH = 40, LANES = 5;
+    const W = Math.max(wrap.clientWidth, 300), LW = W < 480 ? 112 : W < 700 ? 132 : 176;
+    const items = D.open.filter(o => stateOf(o.key) !== "ignored").map(o => ({o, d: daysLeft(o.deadline)}))
+      .filter(x => x.d !== null && x.d >= 0 && x.d <= SPAN).sort((a,b) => a.d - b.d);
+    const ends = Array(LANES).fill(-1e9);
+    items.forEach(x => {
+      x.px = 10 + x.d / SPAN * (W - 20);
+      x.flip = x.px + LW > W - 4;
+      const a = x.flip ? x.px - LW : x.px, b = x.flip ? x.px : x.px + LW;
+      let lane = ends.findIndex(e => e < a - 6);
+      if (lane < 0) lane = ends.indexOf(Math.min(...ends));
+      ends[lane] = b; x.lane = lane;
+    });
+    const used = items.length ? Math.max(...items.map(x => x.lane)) + 1 : 1;
+    const H = 44 + used * LH + 10;
+    let html = `<div class="axis"></div><span class="tick now" style="right:8px">اليوم</span>`;
+    const t = localToday().split("-").map(Number);
+    for (let i = 1; i <= SPAN; i++) {
+      const dt = new Date(Date.UTC(t[0], t[1]-1, t[2] + i));
+      if (dt.getUTCDate() === 1 && i / SPAN * (W - 20) > 54) html += `<span class="tick" style="right:${10 + i / SPAN * (W - 20)}px">${MONTHS[dt.getUTCMonth()]}</span>`;
+    }
+    html += items.map(x => {
+      const h = 13 + x.lane * LH;
+      const pos = x.flip ? `left:${W - x.px}px` : `right:${x.px}px`;
+      const mine = owners[x.o.key] || ["applied","interested"].includes(stateOf(x.o.key));
+      return `<button class="mk ${urg(x.d)}${x.flip ? " flip" : ""}${mine ? " mine" : ""}" style="${pos};bottom:${32 + x.lane * LH + 12}px;--h:${h}px;max-width:${LW}px" data-open="${esc(x.o.key)}" title="${esc(x.o.name)}">
+        <span class="lb" dir="auto">${esc(x.o.name || x.o.key)}</span><span class="dd">${x.d === 0 ? "آخر يوم اليوم" : x.d === 1 ? "باقي يوم" : `باقي ${x.d} يوم`}</span></button>`;
+    }).join("");
+    box.style.width = W + "px"; box.style.height = H + "px"; box.innerHTML = html;
+    const later = D.open.filter(o => stateOf(o.key) !== "ignored").filter(o => { const d = daysLeft(o.deadline); return d === null || d > SPAN; }).length;
+    $("rwfoot").innerHTML = (items.length ? "" : "ما في ولا موعد خلال 4 شهور. ") +
+      (later ? `في كمان ${later} فرص موعدها أبعد أو مفتوحة دايماً. <button data-goto="open">شوفها بالقائمة</button>` : "النقطة الصفرا يعني حدا منا ماسكها أو علّمها.");
+    $("runway").hidden = false;
+  }
+
+  // ---------- lists ----------
   function listRows(v) {
     if (v === "open") return D.open.filter(o => !["ignored","later"].includes(stateOf(o.key))).map(o => ({...o, _k:"open"}));
+    if (v === "mine") return all().filter(o => owners[o.key] === me && o._k !== "closed");
     if (v === "later") {
       const marked = all().filter(o => stateOf(o.key) === "later");
       const keys = new Set(marked.map(o => o.key));
@@ -297,16 +475,17 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   }
 
   function counts() {
-    LISTS.forEach(v => $("n-"+v).textContent = listRows(v).length);
+    LISTS.forEach(v => $("n-"+v).textContent = listRows(v).length || (v === "open" ? "0" : ""));
     $("n-closed").textContent = D.closed.length;
     $("n-updates").textContent = D.updates.filter(u => u.date === D.today).length || "";
   }
 
   function filtered() {
     const q = $("q").value.trim().toLowerCase(), t = $("f-type").value, v = $("f-ver").value, ne = $("f-noeq").checked;
-    let rows = listRows(view).filter(o =>
+    const useF = ["open","interested","mine"].includes(view);
+    let rows = listRows(view).filter(o => !useF || (
       (!q || [o.name,o.organiser,o.eligibility,o.region,o.type,o.amount,o.why,o.reason,o.detail].join(" ").toLowerCase().includes(q))
-      && (!t || o.type === t) && (!v || o.verification === v) && (!ne || noEq(o)));
+      && (!t || o.type === t) && (!v || o.verification === v) && (!ne || noEq(o))));
     const dl = o => { const d = daysLeft(o.deadline); return d === null || d < 0 ? 1e9 : d; };
     const s = $("sort").value;
     if (view === "applied") rows.sort((a,b) => String(marks[b.key]?.at).localeCompare(String(marks[a.key]?.at)));
@@ -317,11 +496,11 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   }
 
   function daysBox(o) {
-    if (o._k === "watch") return `<div class="days small"><b>لاحقاً</b>${esc(o.expected || "")}</div>`;
+    if (o._k === "watch") return `<div class="days small"><b>لاحقاً</b><span dir="auto">${esc(o.expected || "")}</span></div>`;
     if (o._k === "closed") return `<div class="days small"><b>مسكّرة</b></div>`;
     const d = daysLeft(o.deadline);
-    if (d === null) return `<div class="days"><b>—</b>${/rolling/i.test(o.deadline_text) ? "مفتوح دايماً" : "ما في موعد"}</div>`;
-    if (d < 0) return `<div class="days"><b>خلص</b>${esc(fmtDate(o.deadline))}</div>`;
+    if (d === null) return `<div class="days small"><b>بلا موعد</b>${/rolling/i.test(o.deadline_text) ? "مفتوح دايماً" : ""}</div>`;
+    if (d < 0) return `<div class="days small"><b>خلص</b>${esc(fmtDate(o.deadline))}</div>`;
     return `<div class="days ${d <= 14 ? "soon" : d <= 45 ? "mid" : ""}"><b>${d}</b>${d === 0 ? "آخر يوم" : "يوم باقي"}</div>`;
   }
 
@@ -329,15 +508,20 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
 
   function row(o) {
     const s = stateOf(o.key), m = marks[o.key], url = safeUrl(o.link), ver = VER[o.verification];
-    const nc = notesFor(o.key).length, last = o.changes && o.changes[0];
+    const nc = notesFor(o.key).length, last = o.changes && o.changes[0], tl = tasksFor(o.key), done = tl.filter(t => t.done).length;
+    const meta = [];
+    if (last && !/انضافت أول مرة/.test(last.text)) meta.push(`آخر تحديث بـ ${esc(fmtDate(last.date))}: <span dir="auto">${esc(last.text.slice(0,120))}</span>`);
+    if (nc) meta.push(plural(nc, "ملاحظة وحدة", "ملاحظات"));
+    if (tl.length) meta.push(`<span class="prog"><i style="--p:${Math.round(done / tl.length * 100)}%"></i>جهّزنا ${done} من ${tl.length}</span>`);
     return `<article class="row">
       ${daysBox(o)}
       <div>
         <h3 class="name" dir="auto"><button data-open="${esc(o.key)}">${esc(o.name || o.key)}</button></h3>
         <div class="org" dir="auto">${esc(o.organiser)}</div>
         <div class="tags">
-          ${isNew(o) ? `<span class="tag new">جديد</span>` : ""}
-          ${s && s !== "ignored" ? `<span class="tag mine">${STATE[s]}${m && m.at ? " · " + fmtDate(m.at) : ""}</span>` : ""}
+          ${isNew(o) ? `<span class="tag new">جديدة اليوم</span>` : ""}
+          ${s && s !== "ignored" ? `<span class="tag mine">${STATE[s]}${m && m.at ? " بـ " + fmtDate(m.at) : ""}</span>` : ""}
+          ${owners[o.key] ? `<span class="tag who">ماسكها ${esc(nameOf(owners[o.key]))}</span>` : ""}
           ${o._k === "watch" ? `<span class="tag warn">الدورة الجاية</span>` : ""}
           ${ver ? `<span class="tag ${ver[1]}">${ver[0]}</span>` : ""}
           ${o.type ? `<span class="tag" dir="auto">${esc(o.type)}</span>` : ""}
@@ -346,20 +530,22 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
         </div>
         ${o.amount ? `<div class="amt" dir="auto">${esc(o.amount)}</div>` : ""}
         ${o.why ? `<div class="amt" dir="auto">${esc(o.why)}</div>` : ""}
-        <div class="meta">${last ? `آخر تحديث ${esc(fmtDate(last.date))}: <span dir="auto">${esc(last.text.slice(0,120))}</span>` : ""}${nc ? `${last ? " · " : ""}${nc} ملاحظة` : ""}</div>
+        ${meta.length ? `<div class="meta">${meta.join("، ")}</div>` : ""}
+      </div>
+      <div class="marks" role="group" aria-label="حالتنا">
+          ${o._k === "open" ? markBtn(o.key,"interested","مهتمين") + markBtn(o.key,"applied","قدّمنا") : ""}
+          ${markBtn(o.key,"later","للمستقبل")}
+          ${s === "ignored" ? `<button data-k="${esc(o.key)}" data-s="" class="quiet">رجّعها</button>` : `<button data-k="${esc(o.key)}" data-s="ignored" class="quiet">تجاهل</button>`}
       </div>
       <div class="acts">
-        <button class="open" data-open="${esc(o.key)}">التفاصيل</button>
-        ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>` : ""}
-        ${o._k === "open" ? markBtn(o.key,"applied","قدّمنا") : ""}
-        ${o._k === "open" ? markBtn(o.key,"interested","مهتمين") : ""}
-        ${markBtn(o.key,"later","للمستقبل")}
-        ${s === "ignored" ? `<button data-k="${esc(o.key)}" data-s="">رجّعها</button>` : markBtn(o.key,"ignored","تجاهل")}
+        <button class="btn main" data-open="${esc(o.key)}">التفاصيل</button>
+        ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>` : ""}
       </div>
     </article>`;
   }
 
   const HINTS = {
+    mine: "الفرص يلي إنت ماسكها. غيّر مين ماسك الفرصة من صفحة التفاصيل.",
     applied: "كل يلي علّمتوا عليه «قدّمنا»، مع تاريخ التقديم. حطّوا بالملاحظات شو بعتّوا ومين بيتابع.",
     later: "الفرص يلي حطّيتوها للمستقبل، والبرامج يلي بتناسبنا بس دورتها الجاية لسا ما فتحت (الموظف بيضيفها).",
     ignored: "يلي تجاهلتوها. الموظف بيضل يفحصها بس ما بيطلعها بالمستعجل.",
@@ -369,10 +555,11 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   function renderList() {
     const rows = filtered();
     $("vhint").hidden = !HINTS[view]; $("vhint").textContent = HINTS[view] || "";
-    $("count").textContent = rows.length + " فرصة";
-    const emptyMsg = {open: D.open.length ? "ما في شي بيطابق الفلاتر." : "لسا ما في فرص. أول ما يخلص الموظف اليومي بتطلع هون.",
-      interested:"لسا ما علّمتوا شي إنكن مهتمين فيه.", applied:"لسا ما قدّمتوا على شي. لما تقدّموا اكبسوا «قدّمنا» على الفرصة.",
-      later:"لسا ما في شي للمستقبل.", ignored:"ما تجاهلتوا شي."}[view];
+    $("count").textContent = rows.length === 1 ? "فرصة وحدة" : rows.length + " فرصة";
+    const emptyMsg = {open: D.open.length ? "ما في شي بيطابق البحث. امسح الفلاتر وجرّب كمان مرة." : "لسا ما في فرص. أول ما يخلص الموظف اليومي بتطلع هون.",
+      mine: "لسا ما ماسك ولا فرصة. افتح تفاصيل أي فرصة واختار اسمك تحت «مين ماسكها».",
+      interested: "لسا ما علّمتوا شي إنكن مهتمين فيه.", applied: "لسا ما قدّمتوا على شي. لما تقدّموا اكبسوا «قدّمنا» على الفرصة.",
+      later: "لسا ما في شي للمستقبل.", ignored: "ما تجاهلتوا شي."}[view];
     $("list").innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${emptyMsg}</div>`;
   }
 
@@ -382,14 +569,14 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     const groups = {};
     u.forEach(x => (groups[x.date] ||= []).push(x));
     $("feed").innerHTML = Object.keys(groups).sort().reverse().map(d =>
-      `<h3>${d === D.today ? "اليوم · " : ""}${esc(fmtDate(d))}</h3>` +
+      `<h3>${d === D.today ? "اليوم، " : ""}${esc(fmtDate(d))}</h3>` +
       groups[d].map(x => `<button class="item" data-open="${esc(x.key)}"><b dir="auto">${esc(x.name)}</b><span dir="auto">${esc(x.text)}</span></button>`).join("")
     ).join("");
   }
 
   function renderClosed() {
     $("closed").innerHTML = `<thead><tr><th>البرنامج</th><th>السبب</th><th>آخر فحص</th></tr></thead><tbody>` +
-      (D.closed.length ? D.closed.map(c => `<tr><td dir="auto"><button data-open="${esc(c.key)}">${esc(c.name || c.key)}</button></td><td dir="auto">${esc(c.reason)}</td><td>${esc(c.last_checked)}</td></tr>`).join("")
+      (D.closed.length ? D.closed.map(c => `<tr><td dir="auto"><button data-open="${esc(c.key)}">${esc(c.name || c.key)}</button></td><td dir="auto">${esc(c.reason)}</td><td>${esc(fmtDate(c.last_checked))}</td></tr>`).join("")
         : `<tr><td colspan="3" class="empty">لسا فاضي.</td></tr>`) + `</tbody>`;
   }
 
@@ -457,8 +644,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       (o.changes || []).forEach(c => { if (!/انضافت أول مرة/.test(c.text)) ev.push({date:c.date, kind:"update", key:o.key, name:nm, text:c.text}); });
       if (o._k === "watch") { const d = expectedDate(o.expected); if (d) ev.push({date:d, kind:"open", key:o.key, name:nm, text:o.expected}); }
     });
-    const on = k => $("c-" + k).checked;
-    return ev.filter(e => on(e.kind));
+    return ev.filter(e => $("c-" + e.kind).checked);
   }
   function renderCal() {
     if (!calY) { const t = localToday().split("-").map(Number); calY = t[0]; calM = t[1]; }
@@ -475,10 +661,10 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       const iso = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())}`;
       if (i >= 35 && dt.getUTCMonth() !== calM - 1) break;
       const l = byDay[iso] || [], out = dt.getUTCMonth() !== calM - 1;
-      html += `<button class="d${out ? " out" : ""}${iso === today ? " today" : ""}" data-day="${iso}" aria-pressed="${iso === calSel}" aria-label="${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]}: ${l.length} حدث">
+      html += `<button class="d${out ? " out" : ""}${iso === today ? " today" : ""}" data-day="${iso}" aria-pressed="${iso === calSel}" aria-label="${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]}، ${l.length} حدث">
         <span class="n">${dt.getUTCDate()}</span>
         ${l.slice(0,3).map(e => `<span class="ev ${e.kind}" dir="auto">${esc(e.name)}</span>`).join("")}
-        ${l.length > 3 ? `<span class="more">+${l.length - 3} كمان</span>` : ""}
+        ${l.length > 3 ? `<span class="more">و${l.length - 3} كمان</span>` : ""}
         <span class="dots">${l.slice(0,8).map(e => `<span class="dot ${e.kind}"></span>`).join("")}</span>
       </button>`;
     }
@@ -491,7 +677,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       const mk = `${calY}-${pad(calM)}`;
       const n = Object.entries(byDay || {}).filter(([d]) => d.startsWith(mk)).reduce((s,[,l]) => s + l.length, 0);
       const next = all().filter(o => o.deadline && daysLeft(o.deadline) >= 0).sort((a,b) => a.deadline.localeCompare(b.deadline))[0];
-      box.innerHTML = `<p class="hint">كبسة على أي يوم بتطلعلك فرصه وتحديثاته. بهالشهر: ${n} حدث.${next ? ` أقرب آخر موعد: <b dir="auto">${esc(next.name)}</b> بـ ${esc(fmtDate(next.deadline))}.` : ""}</p>`;
+      box.innerHTML = `<p class="hint">اكبس على أي يوم حتى تشوف فرصه وتحديثاته. بهالشهر في ${n} حدث.${next ? ` أقرب آخر موعد هو <b dir="auto">${esc(next.name)}</b> بـ ${esc(fmtDate(next.deadline))}.` : ""}</p>`;
       return;
     }
     const l = (byDay || {})[calSel] || [];
@@ -501,67 +687,105 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   }
   function calMove(d) { calM += d; if (calM < 1) { calM = 12; calY--; } if (calM > 12) { calM = 1; calY++; } calSel = null; renderCal(); }
 
+  // ---------- calendar export ----------
+  const ymd = iso => iso.replace(/-/g, "");
+  const nextDay = iso => { const [y,m,d] = iso.split("-").map(Number); const t = new Date(Date.UTC(y, m-1, d+1)); return `${t.getUTCFullYear()}${pad(t.getUTCMonth()+1)}${pad(t.getUTCDate())}`; };
+  const icsEsc = s => String(s || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  function gcalUrl(o) {
+    const p = new URLSearchParams({action: "TEMPLATE", text: "آخر موعد: " + (o.name || o.key), dates: `${ymd(o.deadline)}/${nextDay(o.deadline)}`,
+      details: [o.deadline_text, o.amount, safeUrl(o.link)].filter(Boolean).join("\n")});
+    return "https://calendar.google.com/calendar/render?" + p.toString();
+  }
+  function downloadIcs(list, file) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EduMind//Funding//AR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:فرص تمويل EduMind"];
+    list.forEach(o => {
+      L.push("BEGIN:VEVENT", `UID:${o.key}-${ymd(o.deadline)}@edumind-funding`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(o.deadline)}`, `DTEND;VALUE=DATE:${nextDay(o.deadline)}`,
+        `SUMMARY:${icsEsc("آخر موعد: " + (o.name || o.key))}`, `DESCRIPTION:${icsEsc([o.deadline_text, o.amount, safeUrl(o.link)].filter(Boolean).join("\n"))}`);
+      if (safeUrl(o.link)) L.push(`URL:${o.link}`);
+      L.push("BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc("باقي أسبوع: " + (o.name || o.key))}`, "END:VALARM", "END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([L.join("\r\n")], {type: "text/calendar;charset=utf-8"}));
+    a.download = file; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
   // ---------- details panel ----------
   function renderPanel() {
     const o = cur && byKey(cur);
     if (!o) return;
     const url = safeUrl(o.link), s = stateOf(o.key), m = marks[o.key];
     $("p-title").textContent = o.name || o.key;
-    const pb = (st, label) => { const on = s === st; return `<button class="pbtn" data-k="${esc(o.key)}" data-s="${st}" aria-pressed="${on}">${on ? "✓ " : ""}${label}</button>`; };
-    $("p-acts").innerHTML = (url ? `<a class="pbtn main" href="${esc(url)}" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>` : "") +
-      (o._k === "open" ? pb("applied","قدّمنا") + pb("interested","مهتمين") : "") + pb("later","للمستقبل") +
-      (s === "ignored" ? `<button class="pbtn" data-k="${esc(o.key)}" data-s="">رجّعها</button>` : pb("ignored","تجاهل")) +
-      (m && m.state ? `<span class="hint" style="align-self:center">${esc(STATE[m.state])} · ${esc(fmtDate(m.at))} · <span data-uid="${esc(m.by)}">${esc(names[m.by] || "")}</span></span>` : "");
+    $("p-org").textContent = o.organiser || "";
+    const pb = (st, label) => { const on = s === st; return `<button class="btn" data-k="${esc(o.key)}" data-s="${st}" aria-pressed="${on}">${on ? "✓ " : ""}${label}</button>`; };
+    $("p-acts").innerHTML = (url ? `<a class="btn main" href="${esc(url)}" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>` : "") +
+      (o._k === "open" ? pb("interested","مهتمين") + pb("applied","قدّمنا") : "") + pb("later","للمستقبل") +
+      (s === "ignored" ? `<button class="btn" data-k="${esc(o.key)}" data-s="">رجّعها</button>` : pb("ignored","تجاهل")) +
+      (m && m.state ? `<span class="hint">${esc(nameOf(m.by))} حطّها بـ «${esc(STATE[m.state])}» يوم ${esc(fmtDate(m.at))}</span>` : "");
     const d = daysLeft(o.deadline), ver = VER[o.verification];
     const facts = o._k === "open" ? [
-      ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? ` · باقي ${d} يوم` : ""],
+      ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? (d === 0 ? "اليوم آخر يوم" : `باقي ${d} يوم`) : ""],
       ["التمويل", o.amount || "—"], ["حصة من الشركة؟", o.equity || "—"],
-      ["التأكد", ver ? ver[0] : (o.verification || "—")], ["الملاءمة إلنا", o.fit ? o.fit + " من 5" : "—"],
+      ["التأكد", ver ? ver[0] : (o.verification || "—")], ["قديش بتناسبنا", o.fit ? o.fit + " من 5" : "—"],
       ["المنطقة", o.region || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"]
     ] : o._k === "watch" ? [["بيفتح تقريباً", o.expected || "—"], ["ليش بتناسبنا", o.why || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"]]
       : [["السبب", o.reason || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"]];
-    $("p-facts").innerHTML = facts.map(([k,v,x]) => `<div class="fact${String(v).length > 40 ? " wide" : ""}"><span>${k}</span><b dir="auto">${esc(v)}</b>${x ? esc(x) : ""}</div>`).join("");
+    $("p-facts").innerHTML = facts.map(([k,v,x]) => `<div class="fact${String(v).length > 40 ? " wide" : ""}"><span>${k}</span><b dir="auto">${esc(v)}</b>${x ? `<small>${esc(x)}</small>` : ""}</div>`).join("");
+    $("p-work").hidden = o._k === "closed";
+    const hasDl = !!o.deadline && d !== null && d >= 0;
+    $("p-calwrap").hidden = !hasDl;
+    if (hasDl) $("p-gcal").href = gcalUrl(o);
+    renderOwner(); renderTasks();
     $("p-detail").innerHTML = o.detail ? md(o.detail, true)
       : `<h3>الشروط</h3><p dir="auto">${esc(o.eligibility || o.why || o.reason || "—")}</p><p class="hint">الشرح الكامل (التمويل، الشروط، طريقة التقديم، وأدلة إنها موثوقة) بينزل مع تحديث الموظف الجاي.</p>`;
     const log = o.changes || [];
     $("p-logbox").hidden = !log.length;
     $("p-log").innerHTML = log.map(c => `<li><time>${esc(fmtDate(c.date))}</time><span dir="auto">${esc(c.text)}</span></li>`).join("");
     renderNotes();
-    resolveNames();
+  }
+  function renderOwner() {
+    const now = owners[cur] || "";
+    const list = [...new Set([...(members.length ? members : [me]), now].filter(Boolean))];
+    $("p-owner").innerHTML = `<option value="">ما حدا لسا</option>` + list.map(e => `<option value="${esc(e)}"${e === now ? " selected" : ""}>${esc(e === me ? "أنا" : nameOf(e))}</option>`).join("");
+  }
+  function renderTasks() {
+    const list = tasksFor(cur), done = list.filter(t => t.done).length;
+    $("t-prog").textContent = list.length ? `جهّزنا ${done} من ${list.length}` : "";
+    $("p-tasks").innerHTML = list.length ? list.map(t => `<li class="${t.done ? "done" : ""}"><label><input type="checkbox" data-task="${esc(t.id)}"${t.done ? " checked" : ""}><span dir="auto">${esc(t.text)}</span></label><button class="x" data-tdel="${esc(t.id)}" aria-label="امسح: ${esc(t.text)}">×</button></li>`).join("")
+      : `<li style="display:block"><p class="hint">لسا ما في قائمة. زيد شغلات بإيدك، أو <button class="linkbtn" id="t-starter">حط القائمة الأساسية</button> (شروط، أهلية، وصف، deck، ديمو).</p></li>`;
   }
   function renderNotes() {
     const list = notesFor(cur);
-    $("p-notes").innerHTML = list.length ? list.map(n => `<div class="note"><div class="by"><span><span data-uid="${esc(n.by)}">${esc(names[n.by] || "")}</span> · ${esc(fmtDate(n.at))}</span>${n.by && n.by === me ? `<button data-del="${esc(n.id)}">امسح</button>` : ""}</div><p dir="auto">${esc(n.text)}</p></div>`).join("")
+    $("p-notes").innerHTML = list.length ? list.map(n => `<div class="note"><div class="by"><span>${esc(nameOf(n.by))}، ${esc(fmtDate(n.at))}</span>${n.by && n.by === me ? `<button data-del="${esc(n.id)}">امسح</button>` : ""}</div><p dir="auto">${esc(n.text)}</p></div>`).join("")
       : `<p class="hint">ما في ملاحظات لسا.</p>`;
   }
+  let lastFocus = null;
   function openPanel(k) {
     if (!byKey(k)) return;
+    if (!cur) lastFocus = document.activeElement;
     cur = k; renderPanel();
     $("panel").hidden = $("shade").hidden = false; document.body.classList.add("lock");
+    $("panel").scrollTop = 0;
     history.replaceState(null, "", "#o-" + k); $("p-close").focus();
   }
   function closePanel() {
     cur = null; $("panel").hidden = $("shade").hidden = true; document.body.classList.remove("lock");
     history.replaceState(null, "", "#" + view);
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
 
   function render() {
     if (!D) return;
-    figs(); counts();
+    summary(); runway(); counts(); tabFade();
     const isList = LISTS.includes(view);
     $("v-list").hidden = !isList; $("v-updates").hidden = view !== "updates";
     $("v-closed").hidden = view !== "closed"; $("v-reports").hidden = view !== "reports"; $("v-calendar").hidden = view !== "calendar";
-    $("filters").hidden = !["open","interested"].includes(view);
+    $("filters").hidden = !["open","interested","mine"].includes(view);
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.v === view));
     if (view === "closed") renderClosed(); else if (view === "reports") renderReports(); else if (view === "updates") renderFeed(); else if (view === "calendar") renderCal(); else renderList();
     if (cur) renderPanel();
-    resolveNames();
-  }
-
-  function resolveNames() {
-    [...Object.values(marks).map(m => m.by), ...notes.map(n => n.by)].filter(Boolean)
-      .forEach(id => { if (!(id in names)) names[id] = id === me ? "أنت" : id.split("@")[0]; });
-    document.querySelectorAll("[data-uid]").forEach(e => e.textContent = names[e.dataset.uid] || "");
   }
 
   function toast(text, back) {
@@ -588,6 +812,40 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     toast(state ? "انحطّت بـ «" + STATE[state] + "»" : "رجعت للقائمة", () => apply(before).catch(() => {}));
   }
 
+  async function setOwner(email) {
+    if (needDb() || !cur) return;
+    const key = cur, before = owners[key] || "";
+    if (email) owners[key] = email; else delete owners[key];
+    render();
+    const r = email ? await sb.from("owners").upsert({key, owner_email: email, by_email: me, at: new Date().toISOString()})
+                    : await sb.from("owners").delete().eq("key", key);
+    if (r.error) { if (before) owners[key] = before; else delete owners[key]; render(); toast("ما انحفظ مين ماسكها، جرّب كمان مرة.", null); return; }
+    toast(email ? (email === me ? "صرت ماسكها" : `صار ${nameOf(email)} ماسكها`) : "ما عاد حدا ماسكها", null);
+  }
+
+  async function addTasks(texts) {
+    if (needDb() || !cur) return;
+    const rows = texts.map(t => t.trim().slice(0, 300)).filter(Boolean).map(text => ({key: cur, text, by_email: me}));
+    if (!rows.length) return;
+    const {data, error} = await sb.from("tasks").insert(rows).select("id,key,text,done,by_email,at");
+    if (error) { toast("ما انضافت، جرّب كمان مرة.", null); return false; }
+    data.forEach(r => tasks.push({id: r.id, key: r.key, text: r.text, done: r.done, by: r.by_email, at: r.at}));
+    render(); return true;
+  }
+  async function toggleTask(id, done) {
+    const t = tasks.find(x => x.id === id); if (!t || needDb()) return;
+    t.done = done; render();
+    const {error} = await sb.from("tasks").update({done}).eq("id", id);
+    if (error) { t.done = !done; render(); toast("ما انحفظ، جرّب كمان مرة.", null); }
+  }
+  async function delTask(id) {
+    const t = tasks.find(x => x.id === id); if (!t || needDb()) return;
+    tasks = tasks.filter(x => x.id !== id); render();
+    const {error} = await sb.from("tasks").delete().eq("id", id);
+    if (error) { tasks.push(t); render(); toast("ما انمسحت.", null); return; }
+    toast("انمسحت الشغلة", async () => { const k = cur; cur = t.key; await addTasks([t.text]); cur = k; });
+  }
+
   async function saveNote() {
     const text = $("note-text").value.trim();
     if (!text || !cur || needDb()) return;
@@ -596,7 +854,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
       const {data, error} = await sb.from("notes").insert({key: cur, text: text.slice(0, 4000), by_email: me}).select("id,key,text,by_email,at").single();
       if (error) throw error;
       notes.push({id: data.id, key: data.key, text: data.text, by: data.by_email, at: data.at});
-      $("note-text").value = ""; renderNotes(); render();
+      $("note-text").value = ""; render(); toast("انحفظت الملاحظة", null);
     }
     catch (e) { toast("ما انحفظت الملاحظة، جرّب كمان مرة.", null); }
     $("note-save").disabled = false;
@@ -613,19 +871,34 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     catch (e) { notes.push(n); render(); toast("ما انمسحت.", null); }
   }
 
+  const go = v => { view = v; history.replaceState(null, "", "#" + view); render(); };
   document.addEventListener("click", e => {
     const tab = e.target.closest("#tabs button");
-    if (tab) { view = tab.dataset.v; history.replaceState(null, "", "#" + view); render(); return; }
+    if (tab) { go(tab.dataset.v); return; }
+    const g = e.target.closest("[data-goto]");
+    if (g) { go(g.dataset.goto); $("tabs").scrollIntoView({behavior: "smooth", block: "start"}); return; }
     const op = e.target.closest("[data-open]");
     if (op) { openPanel(op.dataset.open); return; }
     const b = e.target.closest("button[data-s]");
     if (b) { const k = b.dataset.k, s = b.dataset.s; setMark(k, s && stateOf(k) === s ? "" : s); return; }
     const del = e.target.closest("[data-del]");
     if (del) { delNote(del.dataset.del); return; }
+    const td = e.target.closest("[data-tdel]");
+    if (td) { delTask(td.dataset.tdel); return; }
+    if (e.target.closest("#t-starter")) { addTasks(STARTER); return; }
     const day = e.target.closest("[data-day]");
     if (day) { calSel = calSel === day.dataset.day ? null : day.dataset.day; renderCal(); return; }
     const r = e.target.closest("#rl button");
     if (r) { renderReports(r.dataset.d); return; }
+  });
+  document.addEventListener("change", e => { const t = e.target.closest("[data-task]"); if (t) toggleTask(t.dataset.task, t.checked); });
+  $("p-owner").addEventListener("change", e => setOwner(e.target.value));
+  $("task-form").addEventListener("submit", async e => { e.preventDefault(); const v = $("task-text").value; if (await addTasks([v])) $("task-text").value = ""; });
+  $("p-ics").addEventListener("click", () => { const o = byKey(cur); if (o && o.deadline) downloadIcs([o], `${o.key}.ics`); });
+  $("cal-ics").addEventListener("click", () => {
+    const list = D.open.filter(o => o.deadline && daysLeft(o.deadline) >= 0 && stateOf(o.key) !== "ignored");
+    if (!list.length) { toast("ما في مواعيد جاية لتنزّلها.", null); return; }
+    downloadIcs(list, "edumind-funding-deadlines.ics"); toast(`نزّلت ${list.length} موعد. افتح الملف حتى ينضافوا لتقويمك.`, null);
   });
   $("cal-prev").addEventListener("click", () => calMove(-1));
   $("cal-next").addEventListener("click", () => calMove(1));
@@ -633,12 +906,18 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   ["c-deadline","c-new","c-update","c-open"].forEach(id => $(id).addEventListener("input", renderCal));
   $("p-close").addEventListener("click", closePanel);
   $("shade").addEventListener("click", closePanel);
-  addEventListener("keydown", e => { if (e.key === "Escape" && cur) closePanel(); });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape" && cur) closePanel();
+    if (e.key === "/" && !cur && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$("filters").hidden) { e.preventDefault(); $("q").focus(); }
+  });
   $("note-save").addEventListener("click", saveNote);
   $("toast-u").addEventListener("click", () => { $("toast").hidden = true; if (undo) undo(); undo = null; });
   ["q","f-type","f-ver","sort","f-noeq"].forEach(id => $(id).addEventListener("input", renderList));
+  const tabFade = () => { const t = $("tabs"); t.classList.toggle("more", t.scrollWidth - t.clientWidth - Math.abs(t.scrollLeft) > 4); };
+  $("tabs").addEventListener("scroll", tabFade, {passive: true});
+  let rT = 0; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (D) runway(); tabFade(); }, 150); });
 
-  const VIEWS = ["open","updates","calendar","applied","interested","later","ignored","closed","reports"];
+  const VIEWS = ["open","mine","updates","calendar","applied","interested","later","ignored","closed","reports"];
   const fromHash = () => {
     const h = location.hash.slice(1);
     if (VIEWS.includes(h)) { view = h; if (cur) closePanel(); }
@@ -646,19 +925,11 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   };
   addEventListener("hashchange", () => { fromHash(); render(); });
 
-  addEventListener("claude:export", e => e.detail.setRows("#list", all().map(o => ({
-    "البرنامج": o.name, "الجهة": o.organiser, "النوع": o._k === "open" ? "مفتوحة" : o._k === "watch" ? "للدورة الجاية" : "مسكّرة",
-    "الموعد": o.deadline_text || o.expected || "", "المبلغ": o.amount || "", "حصة": o.equity || "",
-    "الشروط": o.eligibility || o.why || o.reason || "", "التأكد": o.verification || "", "الرابط": o.link,
-    "حالتنا": STATE[stateOf(o.key)] || "", "ملاحظات": notesFor(o.key).map(n => n.text).join(" / ")
-  }))));
-
   // ---------- Supabase ----------
   const SB_URL = "https://spxxxnsykxqaalfxsuyd.supabase.co", SB_KEY = "sb_publishable_j0sBWPlCj5S237xq6cJBFA_91L6RjMe";
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-  db = sb;
 
-  const showLogin = msg => { $("login").hidden = false; $("app").hidden = true; $("who-bar").hidden = true; $("figs").innerHTML = ""; $("updated").textContent = ""; if (msg) $("login-msg").textContent = msg; };
+  const showLogin = msg => { $("login").hidden = false; $("app").hidden = true; $("who-bar").hidden = true; $("summary").hidden = true; $("runway").hidden = true; $("updated").textContent = ""; if (msg) $("login-msg").textContent = msg; };
 
   async function loadAll() {
     const {data: row, error} = await sb.from("funding_data").select("data,updated_at").eq("id", "main").maybeSingle();
@@ -666,7 +937,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     if (!row) { showLogin("الإيميل هاد مش بالقائمة المسموحة، أو لسا ما في بيانات."); return; }
     const first = !D;
     D = {open: [], watch: [], closed: [], updates: [], reports: [], ...row.data};
-    $("updated").textContent = "آخر تحديث: " + fmtDate(D.generated_at) + " الساعة " + String(D.generated_at || "").slice(11, 16) + " · ماليزيا، سوريا، المنطقة العربية، وعالمي";
+    $("updated").textContent = `آخر فحص للموظف: ${fmtDate(D.generated_at)} الساعة ${String(D.generated_at || "").slice(11, 16)}. بيدوّر بماليزيا وسوريا والمنطقة العربية وعالمياً.`;
     if (first) {
       [...new Set(D.open.map(o => o.type).filter(Boolean))].sort().forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; $("f-type").append(o); });
     }
@@ -677,12 +948,18 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     if (first && h.startsWith("o-")) openPanel(h.slice(2));
   }
   async function loadMine() {
-    const [m, n] = await Promise.all([
+    const [m, n, t, o, mem] = await Promise.all([
       sb.from("marks").select("key,state,by_email,at"),
-      sb.from("notes").select("id,key,text,by_email,at").order("at")
+      sb.from("notes").select("id,key,text,by_email,at").order("at"),
+      sb.from("tasks").select("id,key,text,done,by_email,at").order("at"),
+      sb.from("owners").select("key,owner_email"),
+      sb.rpc("member_emails")
     ]);
     if (!m.error) { const next = {}; m.data.forEach(r => next[r.key] = {state: r.state, by: r.by_email, at: r.at}); marks = next; }
     if (!n.error) notes = n.data.map(r => ({id: r.id, key: r.key, text: r.text, by: r.by_email, at: r.at}));
+    if (!t.error) tasks = t.data.map(r => ({id: r.id, key: r.key, text: r.text, done: r.done, by: r.by_email, at: r.at}));
+    if (!o.error) { const next = {}; o.data.forEach(r => next[r.key] = r.owner_email); owners = next; }
+    if (!mem.error && Array.isArray(mem.data)) members = mem.data.map(x => typeof x === "string" ? x : Object.values(x)[0]).filter(Boolean);
   }
 
   async function start() {
@@ -690,7 +967,6 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
     const {data: {session}} = await sb.auth.getSession();
     if (!session) { showLogin(); return; }
     me = session.user.email || "";
-    names[me] = "أنت";
     $("who-email").textContent = me; $("who-bar").hidden = false;
     $("login").hidden = true; $("app").hidden = false;
     await loadAll();
@@ -709,7 +985,7 @@ textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);bor
   });
   $("logout").addEventListener("click", () => sb.auth.signOut());
 
-  setInterval(() => { if (me && !document.hidden) loadMine().then(render); }, 60000);
+  setInterval(() => { if (me && !document.hidden && !cur) loadMine().then(render); }, 60000);
   document.addEventListener("visibilitychange", () => { if (me && !document.hidden) loadMine().then(render); });
 
   start();
