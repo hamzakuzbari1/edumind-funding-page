@@ -6,7 +6,7 @@ const ME = "hamza.kuzbari1@gmail.com";
 const MEMBERS = [ME, "abeer@example.com"];
 
 export function createFake() {
-  const tables: Record<string, any[]> = { marks: [], notes: [], tasks: [], owners: [] };
+  const tables: Record<string, any[]> = { marks: [], notes: [], tasks: [], owners: [], kit_links: [], answers: [] };
   let session: any = new URLSearchParams(location.search).has("in") ? { user: { email: ME } } : null;
   const listeners: Array<(ev: string, s: any) => void> = [];
   const fire = (ev: string) => listeners.forEach((f) => f(ev, session));

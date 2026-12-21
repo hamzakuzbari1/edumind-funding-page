@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { useToast } from "./components/Toast";
-import { STATE_LABEL, type FundingData, type Item, type Mark, type MarkState, type Note, type Task } from "./types";
+import { STATE_LABEL, type Answer, type FundingData, type Item, type KitLink, type Mark, type MarkState, type Note, type Task } from "./types";
 
 const EMPTY: FundingData = { generated_at: "", today: "", open: [], watch: [], closed: [], updates: [], reports: [] };
 
@@ -18,16 +18,22 @@ export function useFunding(me: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [owners, setOwners] = useState<Record<string, string>>({});
   const [members, setMembers] = useState<string[]>([]);
+  const [links, setLinks] = useState<KitLink[]>([]);
+  const [answers, setAnswers] = useState<Answer[]>([]);
   const busy = useRef(false);
 
   const loadMine = useCallback(async () => {
-    const [m, n, t, o, mem] = await Promise.all([
+    const [m, n, t, o, mem, l, a] = await Promise.all([
       supabase.from("marks").select("key,state,by_email,at"),
       supabase.from("notes").select("id,key,text,by_email,at").order("at"),
       supabase.from("tasks").select("id,key,text,done,by_email,at").order("at"),
       supabase.from("owners").select("key,owner_email"),
       supabase.rpc("member_emails"),
+      supabase.from("kit_links").select("id,label,url,by_email,at").order("at"),
+      supabase.from("answers").select("id,question,answer,by_email,at").order("at"),
     ]);
+    if (!l.error) setLinks(l.data.map((r) => ({ id: r.id, label: r.label, url: r.url, by: r.by_email, at: r.at })));
+    if (!a.error) setAnswers(a.data.map((r) => ({ id: r.id, question: r.question, answer: r.answer, by: r.by_email, at: r.at })));
     if (!m.error) setMarks(Object.fromEntries(m.data.map((r) => [r.key, { state: r.state, by: r.by_email, at: r.at }])));
     if (!n.error) setNotes(n.data.map((r) => ({ id: r.id, key: r.key, text: r.text, by: r.by_email, at: r.at })));
     if (!t.error) setTasks(t.data.map((r) => ({ id: r.id, key: r.key, text: r.text, done: r.done, by: r.by_email, at: r.at })));
@@ -135,6 +141,54 @@ export function useFunding(me: string) {
     toast("انمسحت الملاحظة", () => { void addNote(n.key, n.text); });
   }, [notes, addNote, toast]);
 
+  // ---- application kit: links to our files, and the answer bank ----
+  const addLink = useCallback(async (label: string, url: string): Promise<boolean> => {
+    const row = { label: label.trim().slice(0, 120), url: url.trim(), by_email: me };
+    if (!row.label || !/^https:\/\//i.test(row.url)) { toast("الرابط لازم يبلش بـ https://"); return false; }
+    const { data: r, error: err } = await supabase.from("kit_links").insert(row).select("id,label,url,by_email,at").single();
+    if (err || !r) { toast("ما انحفظ الرابط، جرّب كمان مرة."); return false; }
+    setLinks((cur) => [...cur, { id: r.id, label: r.label, url: r.url, by: r.by_email, at: r.at }]);
+    return true;
+  }, [me, toast]);
+
+  const removeLink = useCallback(async (id: string) => {
+    const l = links.find((x) => x.id === id);
+    if (!l) return;
+    setLinks((cur) => cur.filter((x) => x.id !== id));
+    const { error: err } = await supabase.from("kit_links").delete().eq("id", id);
+    if (err) { setLinks((cur) => [...cur, l]); toast("ما انمسح."); return; }
+    toast("انمسح الرابط", () => { void addLink(l.label, l.url); });
+  }, [links, addLink, toast]);
+
+  const addAnswers = useCallback(async (rows: Array<{ question: string; answer?: string }>): Promise<boolean> => {
+    const clean = rows.map((r) => ({ question: r.question.trim().slice(0, 300), answer: (r.answer ?? "").trim().slice(0, 8000), by_email: me })).filter((r) => r.question);
+    if (!clean.length) return false;
+    const { data: out, error: err } = await supabase.from("answers").insert(clean).select("id,question,answer,by_email,at");
+    if (err || !out) { toast("ما انحفظ، جرّب كمان مرة."); return false; }
+    setAnswers((cur) => [...cur, ...out.map((r) => ({ id: r.id, question: r.question, answer: r.answer, by: r.by_email, at: r.at }))]);
+    return true;
+  }, [me, toast]);
+
+  const saveAnswer = useCallback(async (id: string, question: string, answer: string): Promise<boolean> => {
+    const q = question.trim().slice(0, 300), a = answer.trim().slice(0, 8000);
+    if (!q) return false;
+    const before = answers.find((x) => x.id === id);
+    setAnswers((cur) => cur.map((x) => (x.id === id ? { ...x, question: q, answer: a } : x)));
+    const { error: err } = await supabase.from("answers").update({ question: q, answer: a }).eq("id", id);
+    if (err) { if (before) setAnswers((cur) => cur.map((x) => (x.id === id ? before : x))); toast("ما انحفظ، جرّب كمان مرة."); return false; }
+    toast("انحفظ الجواب");
+    return true;
+  }, [answers, toast]);
+
+  const removeAnswer = useCallback(async (id: string) => {
+    const a = answers.find((x) => x.id === id);
+    if (!a) return;
+    setAnswers((cur) => cur.filter((x) => x.id !== id));
+    const { error: err } = await supabase.from("answers").delete().eq("id", id);
+    if (err) { setAnswers((cur) => [...cur, a]); toast("ما انمسح."); return; }
+    toast("انمسح السؤال", () => { void addAnswers([a]); });
+  }, [answers, addAnswers, toast]);
+
   /** Re-reads the team's changes, skipping a refresh that is already running. */
   const refresh = useCallback(async () => {
     if (busy.current) return;
@@ -142,7 +196,11 @@ export function useFunding(me: string) {
     try { await loadMine(); } finally { busy.current = false; }
   }, [loadMine]);
 
-  return { state, error, data, items, marks, notes, tasks, owners, members, setMark, setOwner, addTasks, toggleTask, removeTask, addNote, removeNote, refresh };
+  return {
+    state, error, data, items, marks, notes, tasks, owners, members, links, answers,
+    setMark, setOwner, addTasks, toggleTask, removeTask, addNote, removeNote,
+    addLink, removeLink, addAnswers, saveAnswer, removeAnswer, refresh,
+  };
 }
 
 export type Funding = ReturnType<typeof useFunding>;

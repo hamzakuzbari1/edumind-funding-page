@@ -5,8 +5,8 @@ import { gcalUrl, downloadIcs } from "../lib/ics";
 import { Markdown } from "../lib/markdown";
 import { nameFromEmail, safeUrl } from "../lib/text";
 import { stateOf } from "../selectors";
-import { STATE_LABEL, VERIFY_LABEL, type Item } from "../types";
-import { MarkButton } from "./OpportunityRow";
+import { APPLIED_STATES, APPLY_LABEL, STATE_LABEL, VERIFY_LABEL, type Item, type MarkState } from "../types";
+import { MarkButton, STAGES } from "./OpportunityRow";
 
 const STARTER_TASKS = [
   "نقرا الشروط والأسئلة الشائعة كاملة",
@@ -45,9 +45,11 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
   const d = daysLeft(o.deadline);
   const hasDeadline = !!o.deadline && d !== null && d >= 0;
   const ver = o.verification ? VERIFY_LABEL[o.verification] : undefined;
+  const applied = APPLIED_STATES.includes(s as MarkState);
 
   const facts: Array<[string, string, string?]> =
     o._k === "open" ? [
+      ...(o.apply ? [["فينا نقدّم؟", APPLY_LABEL[o.apply], o.apply_reason] as [string, string, string?]] : []),
       ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? (d === 0 ? "اليوم آخر يوم" : `باقي ${d} يوم`) : ""],
       ["التمويل", o.amount || "—"], ["حصة من الشركة؟", o.equity || "—"],
       ["التأكد", ver ? ver[0] : o.verification || "—"], ["قديش بتناسبنا", o.fit ? o.fit + " من 5" : "—"],
@@ -74,7 +76,9 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
           <div className="pacts">
             {url && <a className="btn main" href={url} target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>}
             {o._k === "open" && <MarkButton className="btn" f={f} k={o.key} state="interested" label="مهتمين" />}
-            {o._k === "open" && <MarkButton className="btn" f={f} k={o.key} state="applied" label="قدّمنا" />}
+            {o._k === "open" && (
+              <button className="btn" aria-pressed={applied} onClick={() => f.setMark(o.key, applied ? "" : "applied")}>{applied ? "✓ " : ""}قدّمنا</button>
+            )}
             <MarkButton className="btn" f={f} k={o.key} state="later" label="للمستقبل" />
             {s === "ignored"
               ? <button className="btn" onClick={() => f.setMark(o.key, "")}>رجّعها</button>
@@ -82,9 +86,16 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
             {m?.state && <span className="hint">{nameFromEmail(m.by, me)} حطّها بـ «{STATE_LABEL[m.state]}» يوم {fmtDate(m.at)}</span>}
           </div>
 
+          {applied && (
+            <div className="stages" role="group" aria-label="شو صار بعد التقديم">
+              <span className="hint">شو صار بعد التقديم؟</span>
+              {STAGES.map(([k, label]) => <MarkButton key={k} className="btn" f={f} k={o.key} state={k} label={label} />)}
+            </div>
+          )}
+
           <div className="facts">
             {facts.map(([k, v, extra]) => (
-              <div key={k} className={"fact" + (v.length > 40 ? " wide" : "")}>
+              <div key={k} className={"fact" + (v.length > 40 || (extra?.length ?? 0) > 40 ? " wide" : "") + (k === "فينا نقدّم؟" ? " apply " + o.apply : "")}>
                 <span>{k}</span><b dir="auto">{v}</b>{extra ? <small>{extra}</small> : null}
               </div>
             ))}
@@ -94,6 +105,16 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
             <div className="work">
               <OwnerBox o={o} f={f} me={me} hasDeadline={hasDeadline} />
               <Checklist o={o} f={f} />
+            </div>
+          )}
+
+          {o._k !== "closed" && (
+            <div className="kitstrip">
+              <span className="hint">ملفاتنا:</span>
+              {f.links.length
+                ? f.links.map((l) => <a key={l.id} className="chip" href={l.url} target="_blank" rel="noopener noreferrer" dir="auto">{l.label}</a>)
+                : <span className="hint">لسا ما حطّينا روابط.</span>}
+              <a className="linkbtn" href="#kit">{f.links.length ? "بنك الأجوبة" : "زيد ملفاتنا"}</a>
             </div>
           )}
 

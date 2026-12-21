@@ -1,5 +1,7 @@
 export type Kind = "open" | "watch" | "closed";
-export type MarkState = "interested" | "applied" | "later" | "ignored";
+export type MarkState = "interested" | "applied" | "interview" | "won" | "rejected" | "later" | "ignored";
+/** Applied, and every stage that can follow it. */
+export const APPLIED_STATES: MarkState[] = ["applied", "interview", "won", "rejected"];
 
 export interface Change { date: string; text: string }
 
@@ -17,6 +19,9 @@ export interface Opportunity {
   eligibility?: string;
   fit?: number;
   verification?: string;
+  /** Whether we can apply: "yes", "blocker" or "unclear", with the scout's short reason. */
+  apply?: "yes" | "blocker" | "unclear" | "";
+  apply_reason?: string;
   link?: string;
   first_seen?: string;
   last_checked?: string;
@@ -44,16 +49,18 @@ export interface FundingData {
 export interface Mark { state: MarkState; by: string; at: string }
 export interface Note { id: string; key: string; text: string; by: string; at: string }
 export interface Task { id: string; key: string; text: string; done: boolean; by: string; at: string }
+export interface KitLink { id: string; label: string; url: string; by: string; at: string }
+export interface Answer { id: string; question: string; answer: string; by: string; at: string }
 
 export type View =
   | "open" | "mine" | "updates" | "applied"
-  | "interested" | "later" | "ignored" | "closed" | "reports";
+  | "interested" | "later" | "ignored" | "closed" | "reports" | "kit";
 
-export const VIEWS: View[] = ["open", "mine", "updates", "applied", "interested", "later", "ignored", "closed", "reports"];
+export const VIEWS: View[] = ["open", "mine", "updates", "applied", "interested", "later", "ignored", "closed", "reports", "kit"];
 export const LIST_VIEWS: View[] = ["open", "mine", "interested", "applied", "later", "ignored"];
 
 export const STATE_LABEL: Record<MarkState, string> = {
-  interested: "مهتمين", applied: "قدّمنا", later: "للمستقبل", ignored: "تجاهلناها",
+  interested: "مهتمين", applied: "قدّمنا", interview: "مقابلة", won: "ربحنا", rejected: "ما قبلونا", later: "للمستقبل", ignored: "تجاهلناها",
 };
 export const VERIFY_LABEL: Record<string, [string, "ok" | "warn"]> = {
   verified: ["متأكد منها", "ok"], check: ["بدها تأكيد", "warn"],
@@ -65,3 +72,7 @@ export const TYPE_LABEL: Record<string, string> = {
   prize: "جائزة", fellowship: "زمالة", investment: "استثمار", loan: "قرض", programme: "برنامج", program: "برنامج",
 };
 export const typeLabel = (t?: string) => (t ? TYPE_LABEL[t.toLowerCase()] ?? t : "");
+
+export const APPLY_LABEL: Record<"yes" | "blocker" | "unclear", string> = {
+  yes: "فينا نقدّم", blocker: "في عائق", unclear: "الأهلية مش واضحة",
+};

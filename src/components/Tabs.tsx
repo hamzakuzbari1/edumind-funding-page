@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { View } from "../types";
 
 const MAIN: Array<[View, string]> = [
-  ["open", "الفرص"], ["mine", "شغلي"], ["interested", "مهتمين"], ["applied", "قدّمنا"], ["later", "للمستقبل"], ["updates", "التحديثات"],
+  ["open", "الفرص"], ["mine", "شغلي"], ["interested", "مهتمين"], ["applied", "قدّمنا"], ["later", "للمستقبل"], ["updates", "التحديثات"], ["kit", "عدّة التقديم"],
 ];
 const MORE: Array<[View, string]> = [["ignored", "تجاهلناها"], ["closed", "مستبعدة ومنتهية"], ["reports", "التقارير اليومية"]];
 
@@ -23,11 +23,21 @@ export function Tabs({ view, counts, onChange }: Props) {
     return () => { document.removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
   }, [open]);
 
+  // Keep the chosen tab in sight on narrow screens, where the row scrolls sideways.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const n = nav.current, el = n?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (!n || !el) return;
+    const a = n.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.left < a.left) n.scrollLeft -= a.left - r.left + 8;
+    else if (r.right > a.right) n.scrollLeft += r.right - a.right + 8;
+  }, [view]);
+
   const count = (v: View) => (counts[v] !== undefined && counts[v] !== "" ? <i>{counts[v]}</i> : null);
 
   return (
     <div className="tabsrow">
-      <nav className="tabs" role="tablist" aria-label="الأقسام">
+      <nav className="tabs" role="tablist" aria-label="الأقسام" ref={nav}>
         {MAIN.map(([v, label]) => (
           <button key={v} role="tab" aria-selected={view === v} onClick={() => onChange(v)}>{label}{count(v)}</button>
         ))}

@@ -3,7 +3,7 @@ import type { Funding } from "../useFunding";
 import { daysLeft, fmtDate } from "../lib/dates";
 import { nameFromEmail, noEquity, plural, safeUrl } from "../lib/text";
 import { stateOf } from "../selectors";
-import { STATE_LABEL, typeLabel, type Item, type MarkState } from "../types";
+import { APPLIED_STATES, STATE_LABEL, typeLabel, type Item, type MarkState } from "../types";
 
 export function DaysBox({ o }: { o: Item }) {
   if (o._k === "watch") return <div className="days small"><b>لاحقاً</b><span dir="auto">{o.expected}</span></div>;
@@ -27,6 +27,8 @@ export function MarkButton({ f, k, state, label, className }: MarkButtonProps) {
 }
 
 const MENU: Array<[MarkState, string]> = [["interested", "مهتمين"], ["applied", "قدّمنا"], ["later", "للمستقبل"], ["ignored", "تجاهلها"]];
+/** Shown once we have applied: what happened next. */
+export const STAGES: Array<[MarkState, string]> = [["interview", "وصلنا للمقابلة"], ["won", "ربحنا"], ["rejected", "ما قبلونا"]];
 
 /** One compact button with a small menu, instead of four mark buttons on every row. */
 function StatusMenu({ o, f }: { o: Item; f: Funding }) {
@@ -56,6 +58,12 @@ function StatusMenu({ o, f }: { o: Item; f: Funding }) {
               {label}
             </button>
           ))}
+          {APPLIED_STATES.includes(s as MarkState) && <>
+            <span className="mhead">بعد التقديم</span>
+            {STAGES.map(([k, label]) => (
+              <button key={k} type="button" role="menuitemradio" aria-checked={s === k} onClick={() => { setOpen(false); void f.setMark(o.key, s === k ? "applied" : k); }}>{label}</button>
+            ))}
+          </>}
           {s && <button type="button" role="menuitem" className="clear" onClick={() => { setOpen(false); void f.setMark(o.key, ""); }}>شيل العلامة</button>}
         </div>
       )}
@@ -77,6 +85,7 @@ export function OpportunityRow({ o, f, me, onOpen, showNew = true }: RowProps) {
     s && s !== "ignored" && <span key="s" className="tag mine">{STATE_LABEL[s]}{m?.at ? " بـ " + fmtDate(m.at) : ""}</span>,
     owner && <span key="o" className="tag who">ماسكها {nameFromEmail(owner, me)}</span>,
     o._k === "watch" && <span key="w" className="tag warn">الدورة الجاية</span>,
+    o.apply === "blocker" && <span key="a" className="tag bad" title={o.apply_reason}>في عائق</span>,
     o.verification === "check" && <span key="v" className="tag warn">بدها تأكيد</span>,
     list.length > 0 && <span key="t" className="prog"><i style={{ "--p": `${Math.round((done / list.length) * 100)}%` } as React.CSSProperties} />جهّزنا {done} من {list.length}</span>,
     noteCount > 0 && <span key="n" className="meta">{plural(noteCount, "ملاحظة وحدة", "ملاحظات")}</span>,

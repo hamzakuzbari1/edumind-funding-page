@@ -6,6 +6,7 @@ import { ListView } from "./components/ListView";
 import { Login } from "./components/Login";
 import { PasswordDialog } from "./components/PasswordDialog";
 import { ClosedTable, Reports, UpdatesFeed } from "./components/SimpleViews";
+import { KitView } from "./components/KitView";
 import { Tabs } from "./components/Tabs";
 import { listRows } from "./selectors";
 import { useAuth } from "./useAuth";
@@ -85,6 +86,7 @@ function Signed({ me }: { me: string }) {
             {view === "updates" && <UpdatesFeed f={f} onOpen={openItem} />}
             {view === "closed" && <ClosedTable f={f} onOpen={openItem} />}
             {view === "reports" && <Reports f={f} />}
+            {view === "kit" && <KitView f={f} />}
           </>
         )}
       </main>

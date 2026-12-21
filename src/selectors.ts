@@ -1,14 +1,15 @@
 import type { Funding } from "./useFunding";
 import { daysLeft } from "./lib/dates";
 import { noEquity } from "./lib/text";
-import type { Item, MarkState, View } from "./types";
+import { APPLIED_STATES, type Item, type MarkState, type View } from "./types";
 
 export const stateOf = (f: Funding, key: string): MarkState | "" => f.marks[key]?.state ?? "";
 
 /** The rows shown on a list tab. */
 export function listRows(view: View, f: Funding, me: string): Item[] {
   const st = (k: string) => stateOf(f, k);
-  if (view === "open") return f.items.filter((o) => o._k === "open" && !["ignored", "later"].includes(st(o.key)));
+  if (view === "open") return f.items.filter((o) => o._k === "open" && !["ignored", "later", "won", "rejected"].includes(st(o.key)));
+  if (view === "applied") return f.items.filter((o) => APPLIED_STATES.includes(st(o.key) as MarkState));
   if (view === "mine") return f.items.filter((o) => f.owners[o.key] === me && o._k !== "closed");
   if (view === "later") {
     const marked = f.items.filter((o) => st(o.key) === "later");
@@ -19,8 +20,8 @@ export function listRows(view: View, f: Funding, me: string): Item[] {
 }
 
 export type DateMode = "found" | "deadline";
-export interface Filters { q: string; type: string; ver: string; noEq: boolean; sort: "deadline" | "fit" | "new"; date: string; dateMode: DateMode }
-export const NO_FILTERS: Filters = { q: "", type: "", ver: "", noEq: false, sort: "deadline", date: "", dateMode: "found" };
+export interface Filters { q: string; type: string; ver: string; noEq: boolean; canApply: boolean; sort: "deadline" | "fit" | "new"; date: string; dateMode: DateMode }
+export const NO_FILTERS: Filters = { q: "", type: "", ver: "", noEq: false, canApply: false, sort: "deadline", date: "", dateMode: "found" };
 
 /** The date a row is filed under for the date picker: the day the scout found it, or its deadline. */
 export const dateOf = (o: Item, mode: DateMode): string => (mode === "found" ? o.first_seen : o.deadline) ?? "";
@@ -37,6 +38,7 @@ export function filteredRows(view: View, f: Funding, me: string, flt: Filters): 
       && (!flt.type || o.type === flt.type)
       && (!flt.ver || o.verification === flt.ver)
       && (!flt.noEq || noEquity(o))
+      && (!flt.canApply || o.apply !== "blocker")
       && (!flt.date || dateOf(o, flt.dateMode) === flt.date)
     ));
   const dl = (o: Item) => { const d = daysLeft(o.deadline); return d === null || d < 0 ? 1e9 : d; };

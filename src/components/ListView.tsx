@@ -7,7 +7,7 @@ import { OpportunityRow } from "./OpportunityRow";
 
 const HINTS: Partial<Record<View, string>> = {
   mine: "الفرص يلي إنت ماسكها. غيّر مين ماسك الفرصة من صفحة التفاصيل.",
-  applied: "كل يلي علّمتوا عليه «قدّمنا»، مع تاريخ التقديم. حطّوا بالملاحظات شو بعتّوا ومين بيتابع.",
+  applied: "كل يلي قدّمتوا عليه، مع تاريخ التقديم وشو صار بعده. حطّوا بالملاحظات شو بعتّوا ومين بيتابع.",
   later: "الفرص يلي حطّيتوها للمستقبل، والبرامج يلي بتناسبنا بس دورتها الجاية لسا ما فتحت (الموظف بيضيفها).",
   ignored: "يلي تجاهلتوها. الموظف بيضل يفحصها بس ما بيطلعها بالمستعجل.",
   interested: "يلي حاططينها بعينكن ولسا ما قدّمتوا.",
@@ -48,7 +48,7 @@ export function ListView({ view, f, me, onOpen }: Props) {
   const base = listRows(view, f, me);
   const rows = filteredRows(view, f, me, flt);
   const hint = HINTS[view];
-  const extra = (flt.type ? 1 : 0) + (flt.ver ? 1 : 0) + (flt.noEq ? 1 : 0);
+  const extra = (flt.type ? 1 : 0) + (flt.ver ? 1 : 0) + (flt.noEq ? 1 : 0) + (flt.canApply ? 1 : 0);
   const anyFilter = !!(flt.q || flt.date || extra);
   // When every row is new (the scout's first day), a "new" badge on each one says nothing.
   const showNew = base.some((o) => o.first_seen !== f.data.today);
@@ -77,11 +77,13 @@ export function ListView({ view, f, me, onOpen }: Props) {
                 <option value="">متأكدين أو لا</option><option value="verified">متأكد منها بس</option><option value="check">بدها تأكيد بس</option>
               </select>
               <label><input type="checkbox" checked={flt.noEq} onChange={(e) => set("noEq", e.target.checked)} /> بلا حصة من الشركة</label>
+              <label><input type="checkbox" checked={flt.canApply} onChange={(e) => set("canApply", e.target.checked)} /> خبّي يلي فيها عائق</label>
             </div>
           )}
         </>
       )}
       {hint && <p className="hint vhint">{hint}</p>}
+      {view === "applied" && base.length > 0 && <Outcomes f={f} keys={base.map((o) => o.key)} />}
       <p className="count">
         {rows.length === 1 ? "فرصة وحدة" : rows.length + " فرصة"}
         {anyFilter && <> <button type="button" className="linkbtn" onClick={() => setFlt((c) => ({ ...NO_FILTERS, sort: c.sort }))}>امسح الفلاتر</button></>}
@@ -92,5 +94,23 @@ export function ListView({ view, f, me, onOpen }: Props) {
           : <div className="empty">{emptyMessage(view, f.data.open.length > 0)}</div>}
       </div>
     </section>
+  );
+}
+
+/** "Applied to 5: 1 at interview, 1 won, 2 not accepted, 1 still waiting." */
+function Outcomes({ f, keys }: { f: Funding; keys: string[] }) {
+  const n = (st: string) => keys.filter((k) => f.marks[k]?.state === st).length;
+  const parts = [
+    n("interview") && `${n("interview")} وصلنا فيها للمقابلة`,
+    n("won") && `ربحنا ${n("won")}`,
+    n("rejected") && `${n("rejected")} ما قبلونا`,
+    n("applied") && `${n("applied")} لسا ناطرين ردّهن`,
+  ].filter(Boolean);
+  return (
+    <div className="outcomes">
+      <b>قدّمنا على {keys.length}</b>
+      {parts.length > 0 && <span>{parts.join("، ")}.</span>}
+      <span className="hint">لما يردّوا عليكن غيّروا الحالة من زر الحالة (وصلنا للمقابلة، ربحنا، ما قبلونا).</span>
+    </div>
   );
 }
