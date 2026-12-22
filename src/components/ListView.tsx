@@ -3,10 +3,10 @@ import type { Funding } from "../useFunding";
 import { FILTERABLE, NO_FILTERS, filteredRows, listRows, type Filters } from "../selectors";
 import { typeLabel, type Item, type View } from "../types";
 import { oppCount } from "../lib/text";
-import { DateBoard, DaysList } from "./DayViews";
+import { DateBoard, WeekBoard } from "./DayViews";
 import { OpportunityRow } from "./OpportunityRow";
 
-/** The three ways to look at a list: everything, one group per day, or one day picked from a calendar. */
+/** The three ways to look at a list: everything, one week's days, or one day picked from a calendar. */
 type Layout = "all" | "days" | "date";
 const LAYOUTS: Array<[Layout, string]> = [["all", "الكل"], ["days", "الأيام"], ["date", "التاريخ"]];
 const LAYOUT_KEY = "edumind-layout";
@@ -99,8 +99,7 @@ export function ListView({ view, f, me, onOpen }: Props) {
       {shown === "days" && (
         <>
           {clear && <p className="count">{oppCount(rows.length)}{clear}</p>}
-          {/* The scout's last run gets a heading even when it found nothing, so a quiet day is visible. */}
-          <DaysList rows={rows} row={(o) => row(o, false)} lastRun={view === "open" && !anyFilter ? f.data.today : ""} filtering={anyFilter} empty={empty} />
+          <WeekBoard rows={rows} row={(o) => row(o, false)} empty={empty} />
         </>
       )}
       {shown === "date" && (

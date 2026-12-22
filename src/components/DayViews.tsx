@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { MONTHS, WEEK, dayLabel, daysLeft, localToday, pad } from "../lib/dates";
+import { MONTHS, WEEK, addDays, dayLabel, daysLeft, localToday, pad, weekLabel, weekStart } from "../lib/dates";
 import { downloadIcs } from "../lib/ics";
 import { oppCount } from "../lib/text";
 import { dateOf, type DateMode } from "../selectors";
@@ -8,44 +8,70 @@ import { useToast } from "./Toast";
 
 type Row = (o: Item) => ReactNode;
 
-/** How many days are unfolded when the list opens; older ones fold so a year of finds stays short. */
-const OPEN_DAYS = 3;
-
-interface DaysProps {
+interface WeekProps {
   rows: Item[];
   row: Row;
-  /** Date of the scout's last run, listed even with no finds; "" to leave it out. */
-  lastRun: string;
-  /** While searching, every day with a match is unfolded. */
-  filtering: boolean;
   empty: ReactNode;
 }
 
-/** One group per day the scout found something, newest first. */
-export function DaysList({ rows, row, lastRun, filtering, empty }: DaysProps) {
-  const [folds, setFolds] = useState<Record<string, boolean>>({});
-  const groups = new Map<string, Item[]>();
-  if (lastRun) groups.set(lastRun, []);
-  rows.forEach((o) => { const d = o.first_seen ?? ""; groups.set(d, [...(groups.get(d) ?? []), o]); });
-  const days = [...groups.keys()].sort().reverse();
-  if (!days.length) return <>{empty}</>;
+/** One week at a time: pick a day to see what the scout found on it, or show the whole week. */
+export function WeekBoard({ rows, row, empty }: WeekProps) {
+  const [picked, setPicked] = useState("");
+  const [week, setWeek] = useState("");
+  const [whole, setWhole] = useState(false);
+
+  const today = localToday();
+  const found = rows.map((o) => o.first_seen ?? "").filter(Boolean).sort();
+  const latest = found[found.length - 1] ?? today;
+  // Until a week or day is chosen, follow the latest find.
+  const start = week || weekStart(latest);
+  const days = WEEK.map((_, i) => addDays(start, i));
+  const on = (d: string) => rows.filter((o) => o.first_seen === d);
+  const withFinds = days.filter((d) => on(d).length);
+  const day = days.includes(picked) ? picked : withFinds[withFinds.length - 1] ?? (days.includes(today) ? today : days[0]);
+
+  const first = weekStart(found[0] ?? today);
+  const last = weekStart(latest > today ? latest : today);
+  const go = (step: number) => { setWeek(addDays(start, step * 7)); setPicked(""); };
+
+  if (!rows.length) return <>{empty}</>;
+  const list = on(day);
 
   return (
-    <div className="days-list">
-      {days.map((d, i) => {
-        const list = groups.get(d)!;
-        const open = list.length > 0 && (folds[d] ?? (filtering || i < OPEN_DAYS));
-        return (
-          <section key={d}>
-            <button type="button" className="dayhead" aria-expanded={open} disabled={!list.length} onClick={() => setFolds((c) => ({ ...c, [d]: !open }))}>
-              <b>{d ? dayLabel(d) : "بلا تاريخ"}</b>
-              <span>{list.length ? oppCount(list.length) : "ما انلقى شي جديد"}</span>
-              {list.length > 0 && <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>}
-            </button>
-            {open && <div className="list">{list.map(row)}</div>}
+    <div>
+      <div className="week">
+        <div className="wkhead">
+          <button type="button" className="wknav" aria-label="الأسبوع يلي قبل" disabled={start <= first} onClick={() => go(-1)}><Chevron dir="right" /></button>
+          <b aria-live="polite">{weekLabel(start)}</b>
+          <button type="button" className="wknav" aria-label="الأسبوع يلي بعد" disabled={start >= last} onClick={() => go(1)}><Chevron dir="left" /></button>
+          <button type="button" className="wkall" aria-pressed={whole} onClick={() => setWhole(!whole)}>كل الأسبوع</button>
+        </div>
+        <div className="wkdays" role="group" aria-label="أيام الأسبوع">
+          {days.map((d, i) => {
+            const n = on(d).length;
+            return (
+              <button key={d} type="button" className={d === today ? "today" : ""} disabled={d > today && !n}
+                aria-pressed={!whole && d === day} aria-label={`${dayLabel(d)}، ${n ? oppCount(n) : "ما في فرص"}`}
+                onClick={() => { setPicked(d); setWeek(start); setWhole(false); }}>
+                <span>{WEEK[i]}</span><b>{Number(d.slice(8))}</b><i>{n || ""}</i>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {whole ? (
+        withFinds.length ? [...withFinds].reverse().map((d) => (
+          <section className="picked" key={d}>
+            <h2>{dayLabel(d)}<span>{oppCount(on(d).length)}</span></h2>
+            <div className="list">{on(d).map(row)}</div>
           </section>
-        );
-      })}
+        )) : <div className="list"><div className="empty">ما انلقى شي بهالأسبوع.</div></div>
+      ) : (
+        <section className="picked">
+          <h2>{dayLabel(day)}<span>{list.length ? oppCount(list.length) : ""}</span></h2>
+          <div className="list">{list.length ? list.map(row) : <div className="empty">ما انلقى شي جديد بهاليوم.</div>}</div>
+        </section>
+      )}
     </div>
   );
 }

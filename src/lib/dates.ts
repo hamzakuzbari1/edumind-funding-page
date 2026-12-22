@@ -3,7 +3,7 @@ export const pad = (n: number) => String(n).padStart(2, "0");
 export const MONTHS = ["كانون التاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين التاني", "كانون الأول"];
 export const WEEK = ["سبت", "أحد", "اتنين", "تلاتا", "أربعا", "خميس", "جمعة"];
 
-const DAY_NAMES = ["السبت", "الأحد", "الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة"];
+export const DAY_NAMES = ["السبت", "الأحد", "الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة"];
 
 /** "اليوم، 22 كانون الأول" (or the weekday's name), with the year only when it isn't this one. */
 export function dayLabel(iso: string): string {
@@ -34,6 +34,27 @@ export function fmtDate(iso?: string | null): string {
 }
 
 const EN_MONTH: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+/** The ISO date a number of days after (or before) another. */
+export function addDays(iso: string, n: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** The Saturday that opens the week of a date. */
+export function weekStart(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return addDays(iso, -((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 1) % 7));
+}
+
+/** "19 إلى 25 كانون الأول", with the year only when it isn't this one. */
+export function weekLabel(start: string): string {
+  const end = addDays(start, 6);
+  const [, m1, d1] = start.split("-").map(Number);
+  const [y2, m2, d2] = end.split("-").map(Number);
+  const year = y2 === Number(localToday().slice(0, 4)) ? "" : " " + y2;
+  return `${d1}${m1 === m2 ? "" : " " + MONTHS[m1 - 1]} إلى ${d2} ${MONTHS[m2 - 1]}${year}`;
+}
 
 /** The word after a number of days: "9 أيام", "40 يوم". */
 export const daysWord = (n: number): string => (n >= 3 && n <= 10 ? "أيام" : "يوم");

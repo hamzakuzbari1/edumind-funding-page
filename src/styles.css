@@ -228,13 +228,26 @@ td button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offs
 /* the three layouts: all, by day, by date */
 .bar .seg.layouts{margin:0;flex:none}
 .seg.layouts button{padding-inline:16px;min-height:34px;font-size:14.5px}
-.days-list{display:grid;gap:14px}
-.dayhead{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:4px 6px;cursor:pointer;text-align:start}
-.dayhead b{font-weight:600}
-.dayhead span{color:var(--muted);font-size:14px}
-.dayhead svg{margin-inline-start:auto;color:var(--faint);transition:rotate .15s}
-.dayhead[aria-expanded=false] svg{rotate:90deg}
-.dayhead:disabled{cursor:default}
+.week{background:var(--panel);border-radius:14px;padding:10px 12px 12px;margin-bottom:18px}
+.wkhead{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.wkhead>b{font-weight:500;font-size:15.5px;min-width:0;text-align:center;padding-inline:4px}
+.wknav{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer}
+.wknav:hover{background:var(--raise);color:var(--ink)}
+.wknav:disabled{opacity:.3;cursor:default;background:none}
+.wkall{margin-inline-start:auto;flex:none;min-height:38px;padding:4px 12px;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--muted);font-size:14px;cursor:pointer}
+.wkall:hover{color:var(--ink);border-color:var(--field)}
+.wkall[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wkdays button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:76px;padding:8px 0 5px;border:0;border-radius:10px;background:var(--bg2);color:var(--muted);cursor:pointer;line-height:1.3}
+.wkdays button:hover{background:var(--raise)}
+.wkdays span{font-size:12px}
+.wkdays b{font-size:18px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.wkdays i{font-style:normal;font-size:12px;min-height:16px;color:var(--accent);font-variant-numeric:tabular-nums}
+.wkdays button.today b{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.wkdays button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.wkdays button[aria-pressed=true] b,.wkdays button[aria-pressed=true] i{color:var(--accent-ink)}
+.wkdays button:disabled{opacity:.4;cursor:default;background:var(--bg2)}
+.picked+.picked{margin-top:18px}
 .dateboard{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
 .cal{position:sticky;top:20px;background:var(--panel);border-radius:14px;padding:12px}
 .cal .dp-grid button.has{background:var(--raise)}
@@ -338,6 +351,7 @@ dialog .row2{display:flex;gap:8px;margin-top:16px}
   .due{margin-bottom:30px}.cards{gap:10px}
   .card{min-height:150px;padding:13px;row-gap:8px}.card .left b{font-size:24px}.card .when{font-size:12px}.card .cname{font-size:14.5px;-webkit-line-clamp:4}
   .bar .seg.layouts{flex:1 1 100%}
+  .week{padding:8px}.wkdays{gap:3px}.wkdays span{font-size:11px}.wkhead>b{font-size:14px}.wkall{padding-inline:8px;font-size:13px}.wknav{width:34px}
   .work{grid-template-columns:1fr}
   .reports{grid-template-columns:1fr}.rl{flex-direction:row;overflow-x:auto}.rl button{flex:none}
   table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
