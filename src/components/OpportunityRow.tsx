@@ -3,6 +3,7 @@ import { MONTHS, daysLeft, daysWord, expectedDate, fmtDate, localToday, urgency 
 import { nameFromEmail, plural } from "../lib/text";
 import { stateOf, statusOf } from "../selectors";
 import { APPLIED_STATES, STATE_LABEL, typeLabel, type Item, type MarkState } from "../types";
+import { Flags } from "./Flag";
 import { Caret, Menu } from "./Menu";
 
 function When({ o }: { o: Item }) {
@@ -89,7 +90,7 @@ export function OpportunityRow({ o, f, me, onOpen, showNew = true }: RowProps) {
       <When o={o} />
       <div className="body">
         <h3 className="name"><button onClick={() => onOpen(o.key)}><bdi>{o.name || o.key}</bdi></button></h3>
-        {(kind || o.organiser || isNew) && <p className="org">{isNew && <span className="newdot">جديدة</span>}{kind && <span>{kind}{o.organiser ? " من" : ""}</span>}<bdi>{o.organiser}</bdi></p>}
+        {(kind || o.organiser || isNew || o.flags?.length || o.source) && <p className="org"><Flags o={o} />{isNew && <span className="newdot">جديدة</span>}{kind && <span>{kind}{o.organiser ? " من" : ""}</span>}<bdi>{o.organiser}</bdi></p>}
         {gain && <p className="amt" dir="auto">{gain}</p>}
         {ours && <p className="ours">{ours}</p>}
       </div>

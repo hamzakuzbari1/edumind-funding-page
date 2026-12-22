@@ -25,7 +25,7 @@ export function Inline({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-const LOG_HEADING = /شو لازم نسأل|سجل التحديثات|change\s*log|^updates?$/i;
+const LOG_HEADING = /لمين مفتوحة|شو لازم نسأل|سجل التحديثات|change\s*log|^updates?$/i;
 
 interface Props {
   text: string;

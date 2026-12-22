@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Funding } from "../useFunding";
 import { MONTHS, PRIORITY_DAYS, daysWord, fmtDate, localToday, urgency } from "../lib/dates";
 import { nameFromEmail, oppCount } from "../lib/text";
+import { Flags } from "./Flag";
 import { deadlines, listRows, priorities, statusOf } from "../selectors";
 import type { View } from "../types";
 
@@ -63,7 +64,7 @@ export function Priority({ f, me, onOpen }: { f: Funding; me: string; onOpen: (k
                 <div className="body">
                   <h2 className="name"><button type="button" onClick={() => onOpen(o.key)}><bdi>{o.name || o.key}</bdi></button></h2>
                   {before && <p className="before">قبل ما نقدّم: {before}</p>}
-                  <p className="org">{work}</p>
+                  <p className="org"><Flags o={o} />{work}</p>
                 </div>
                 <div className="pbtns">
                   <button type="button" className="btn main" onClick={() => onOpen(o.key)}>جهّزها</button>
@@ -100,6 +101,7 @@ export function Deadlines({ f, me, onOpen }: { f: Funding; me: string; onOpen: (
             <button key={o.key} type="button" className={"card " + urgency(d)} onClick={() => onOpen(o.key)}>
               <span className="left">{d === 0 ? <b>اليوم</b> : <><b>{d}</b> {daysWord(d)}</>}</span>
               <span className="when">{day} {MONTHS[m - 1]}</span>
+              <span className="cflags"><Flags o={o} /></span>
               <span className="cname" dir="auto">{o.name || o.key}</span>
               {st && <span className={"st " + st.tone}>{st.label}</span>}
             </button>

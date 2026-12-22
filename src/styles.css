@@ -62,7 +62,7 @@ input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
 .duehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
 .duehead h2{font-size:17px;margin:0}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:10px 8px;align-items:baseline;min-height:158px;padding:14px 16px;border:0;border-radius:14px;background:var(--panel);cursor:pointer;text-align:right}
+.card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;gap:8px 8px;align-items:baseline;min-height:158px;padding:14px 16px;border:0;border-radius:14px;background:var(--panel);cursor:pointer;text-align:right}
 .card:hover{background:var(--raise)}
 .card .left{font-size:14px;color:var(--muted)}
 .card .left b{font-size:28px;line-height:1.1;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -71,6 +71,7 @@ input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
 .card .when{justify-self:end;font-size:13px;color:var(--faint)}
 .card .cname{grid-column:1/-1;align-self:start;text-align:right;font-size:15px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card .st{grid-column:1/-1}
+.card .cflags{grid-column:1/-1}
 
 /* can we apply? a coloured dot and plain words */
 .st{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);line-height:1.4}
@@ -112,7 +113,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 .name button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .org .newdot{margin-inline-end:.35em;font-size:12.5px;font-weight:400;color:var(--sky);white-space:nowrap}
 .org,.amt,.ours{font-size:14px;color:var(--muted);line-height:1.55}
-.body .org{display:flex;gap:.3em;white-space:nowrap}.body .org span{flex:none}
+.body .org{display:flex;align-items:center;gap:.3em;white-space:nowrap}.body .org span{flex:none}
+.flags{display:inline-flex;flex:none;gap:6px;vertical-align:-2px;margin-inline-end:8px}
+.flag{display:inline-flex;align-items:center;gap:2px;line-height:0}
+.flag svg{border-radius:2px;box-shadow:0 0 0 1px rgb(255 255 255 / .18)}
+.flags:empty{display:none}
+.origin{font-size:12px;line-height:1.5;padding:1px 8px;border-radius:999px;background:rgb(255 255 255 / .07);color:var(--muted);white-space:nowrap;vertical-align:1px}
 .body .amt,.body .org bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
 .body .amt{color:var(--faint)}
 .body .ours{color:var(--accent)}
@@ -268,7 +274,7 @@ td button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offs
 .pacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 20px;background:var(--panel);border-radius:14px;padding:16px 18px}
 .fact span{display:block;color:var(--muted);font-size:13px}
-.fact b{font-weight:500;font-size:15.5px}
+.fact b{font-weight:500;font-size:15.5px;white-space:pre-line}
 .fact small{display:block;color:var(--amber);font-size:13px;margin-top:2px}
 .fact.wide{grid-column:1/-1}
 .sec{background:var(--panel);border-radius:14px;padding:16px 18px}
@@ -350,6 +356,7 @@ dialog .row2{display:flex;gap:8px;margin-top:16px}
   .prio li{grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:start;padding:14px}.prio .pbtns{grid-column:2}
   .due{margin-bottom:30px}.cards{gap:10px}
   .card{min-height:150px;padding:13px;row-gap:8px}.card .left b{font-size:24px}.card .when{font-size:12px}.card .cname{font-size:14.5px;-webkit-line-clamp:4}
+  .body .org{flex-wrap:wrap;row-gap:4px}.body .org .flags{flex-basis:100%}.body .org bdi{flex:1 1 0;min-width:0}
   .bar .seg.layouts{flex:1 1 100%}
   .week{padding:8px}.wkdays{gap:3px}.wkdays span{font-size:11px}.wkhead>b{font-size:14px}.wkall{padding-inline:8px;font-size:13px}.wknav{width:34px}
   .work{grid-template-columns:1fr}

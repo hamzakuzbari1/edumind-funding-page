@@ -23,6 +23,9 @@ export interface Opportunity {
   apply?: "yes" | "blocker" | "unclear" | "";
   apply_reason?: string;
   /** What is still unclear, what we must do about it, and a message ready to send to the organiser. */
+  flags?: ("my" | "sy" | "global")[];
+  source?: string;
+  open_to?: Record<"my" | "sy", { v: "yes" | "no" | "unknown"; note: string }>;
   ask?: { missing?: string; ours?: string; question?: string; to?: string } | null;
   link?: string;
   first_seen?: string;

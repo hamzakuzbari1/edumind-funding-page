@@ -8,6 +8,7 @@ import { stateOf } from "../selectors";
 import { APPLIED_STATES, APPLY_LABEL, STATE_LABEL, VERIFY_LABEL, type Item, type MarkState } from "../types";
 import { MarkButton, STAGES } from "./OpportunityRow";
 import { useToast } from "./Toast";
+import { Flags, openToText } from "./Flag";
 
 const STARTER_TASKS = [
   "نقرا الشروط والأسئلة الشائعة كاملة",
@@ -54,7 +55,7 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
       ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? (d === 0 ? "اليوم آخر يوم" : `باقي ${d} ${daysWord(d)}`) : ""],
       ["التمويل", o.amount || "—"], ["حصة من الشركة؟", o.equity || "—"],
       ["التأكد", ver ? ver[0] : o.verification || "—"], ["قديش بتناسبنا", o.fit ? o.fit + " من 5" : "—"],
-      ["المنطقة", o.region || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"],
+      ["المنطقة", o.region || "—"], ["مفتوحة لمين؟", openToText(o) || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"],
     ] : o._k === "watch" ? [
       ["بيفتح تقريباً", o.expected || "—"], ["ليش بتناسبنا", o.why || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"],
     ] : [
@@ -68,7 +69,7 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
         <div className="phead">
           <div style={{ flex: 1 }}>
             <h2 id="p-title" dir="auto">{o.name || o.key}</h2>
-            <div className="org" dir="auto">{o.organiser}</div>
+            <div className="org" dir={/[\u0600-\u06FF]/.test(o.organiser ?? "") ? "rtl" : "ltr"}><Flags o={o} />{o.organiser}</div>
           </div>
           <button ref={closeBtn} className="close" onClick={onClose} aria-label="سكّر">×</button>
         </div>
