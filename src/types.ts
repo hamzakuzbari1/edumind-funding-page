@@ -22,6 +22,8 @@ export interface Opportunity {
   /** Whether we can apply: "yes", "blocker" or "unclear", with the scout's short reason. */
   apply?: "yes" | "blocker" | "unclear" | "";
   apply_reason?: string;
+  /** What is still unclear, what we must do about it, and a message ready to send to the organiser. */
+  ask?: { missing?: string; ours?: string; question?: string; to?: string } | null;
   link?: string;
   first_seen?: string;
   last_checked?: string;
@@ -53,10 +55,10 @@ export interface KitLink { id: string; label: string; url: string; by: string; a
 export interface Answer { id: string; question: string; answer: string; by: string; at: string }
 
 export type View =
-  | "open" | "mine" | "updates" | "applied"
+  | "open" | "priority" | "mine" | "updates" | "applied"
   | "interested" | "later" | "ignored" | "closed" | "reports" | "kit";
 
-export const VIEWS: View[] = ["open", "mine", "updates", "applied", "interested", "later", "ignored", "closed", "reports", "kit"];
+export const VIEWS: View[] = ["open", "priority", "mine", "updates", "applied", "interested", "later", "ignored", "closed", "reports", "kit"];
 export const LIST_VIEWS: View[] = ["open", "mine", "interested", "applied", "later", "ignored"];
 
 export const STATE_LABEL: Record<MarkState, string> = {

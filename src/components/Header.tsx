@@ -1,183 +1,110 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { Funding } from "../useFunding";
-import { MONTHS, daysLeft, fmtDate, localToday, urgency } from "../lib/dates";
-import { stateOf } from "../selectors";
-import { APPLIED_STATES, type MarkState, type View } from "../types";
+import { MONTHS, PRIORITY_DAYS, daysWord, fmtDate, localToday, urgency } from "../lib/dates";
+import { nameFromEmail, oppCount } from "../lib/text";
+import { deadlines, listRows, priorities, statusOf } from "../selectors";
+import type { View } from "../types";
 
-interface HeaderProps {
-  f: Funding;
-  me: string;
-  onSignOut: () => void;
-  onPassword: () => void;
-  onOpen: (key: string) => void;
-  onGoto: (v: View) => void;
-}
+const TITLES: Record<View, [string, string]> = {
+  open: ["الفرص", ""],
+  priority: ["أولوية", `بتسكّر خلال ${PRIORITY_DAYS} يوم ولسا ما قدّمنا عليها.`],
+  mine: ["شغلي", "الفرص يلي إنت ماسكها. بتغيّر مين ماسك الفرصة من تفاصيلها."],
+  interested: ["مهتمين", "يلي حاططينها بعينكن ولسا ما قدّمتوا."],
+  applied: ["قدّمنا", "كل يلي قدّمتوا عليه، وشو صار بعده."],
+  later: ["للمستقبل", "يلي أجّلتوها، والبرامج يلي بتناسبنا ودورتها الجاية لسا ما فتحت."],
+  updates: ["التحديثات", "كل شي تغيّر بالفرص، يوم بيوم."],
+  kit: ["عدّة التقديم", "شغلات بنعيد استعمالها بكل تقديم. بتنحفظ لإلك ولعبير."],
+  reports: ["التقارير اليومية", "ملخّص كل يوم اشتغل فيه الموظف."],
+  closed: ["مستبعدة ومنتهية", "يلي ما بتناسبنا أو خلص موعدها، مع السبب."],
+  ignored: ["تجاهلناها", "الموظف بيضل يفحصها بس ما بيطلعها بالمستعجل."],
+};
 
-export function Header({ f, me, onSignOut, onPassword, onOpen, onGoto }: HeaderProps) {
+/** The section's name, with one plain sentence under it. */
+export function PageHead({ f, me, view }: { f: Funding; me: string; view: View }) {
   const { data } = f;
-  const stamp = data.generated_at ? `آخر تحديث ${fmtDate(data.generated_at)}، الساعة ${data.generated_at.slice(11, 16)}` : "";
+  const [title, about] = TITLES[view];
+  const summary = () => {
+    const rows = listRows("open", f, me);
+    const can = rows.filter((o) => o.apply === "yes").length;
+    const fresh = rows.filter((o) => o.first_seen === data.today).length;
+    return `${oppCount(rows.length)} مفتوحة${fresh && fresh < rows.length ? `، ${fresh} منها جديدة اليوم` : ""}.${can ? ` فينا نقدّم على ${can}.` : ""}`;
+  };
+  const day = data.generated_at.slice(0, 10), time = data.generated_at.slice(11, 16);
   return (
-    <header className="top">
-      <div className="wrap">
-        <div className="toprow">
-          <div>
-            <h1>فرص تمويل EduMind</h1>
-            <p className="updated">{f.state === "loading" ? "عم يحمّل…" : f.state === "error" ? "ما قدرت حمّل البيانات: " + f.error : stamp}</p>
-          </div>
-          <Account me={me} onPassword={onPassword} onSignOut={onSignOut} />
-        </div>
-        {f.state === "ready" && <>
-          <Overview f={f} me={me} onGoto={onGoto} />
-          <Runway f={f} onOpen={onOpen} onGoto={onGoto} />
-        </>}
+    <header className="phd">
+      <div>
+        <h1>{title}</h1>
+        <p>{f.state === "loading" ? "عم يحمّل…" : f.state === "error" ? "ما قدرت حمّل البيانات: " + f.error : about || summary()}</p>
       </div>
+      {f.state === "ready" && day && <span className="stamp">آخر تحديث {day === localToday() ? "اليوم" : fmtDate(day)} {time}</span>}
     </header>
   );
 }
 
-/** One round button with the user's initial; the email, password and sign-out sit in its menu. */
-function Account({ me, onPassword, onSignOut }: { me: string; onPassword: () => void; onSignOut: () => void }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", away);
-    addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
-  }, [open]);
+/** Closing within a month, not applied to yet, and nothing bars us: what to work on now. */
+export function Priority({ f, me, onOpen }: { f: Funding; me: string; onOpen: (key: string) => void }) {
+  const priority = priorities(f, me);
+  const next = deadlines(f, me)[0];
   return (
-    <div className="smenu acct" ref={box}>
-      <button type="button" className="avatar" aria-haspopup="menu" aria-expanded={open} aria-label={"الحساب: " + me} onClick={() => setOpen(!open)}>
-        {me.slice(0, 1).toUpperCase()}
-      </button>
-      {open && (
-        <div className="mlist" role="menu">
-          <span className="mhead first" dir="ltr">{me}</span>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onPassword(); }}>غيّر كلمة السر</button>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onSignOut(); }}>طلاع</button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-interface Tile { key: string; label: string; value: number; note: string; tone: "sky" | "amber" | "mint" | "lav"; go: View }
-
-/** Four calm numbers at the top: what is open, what is due soon, what we can apply to, and what we applied to. */
-function Overview({ f, me, onGoto }: { f: Funding; me: string; onGoto: (v: View) => void }) {
-  const { data, items } = f;
-  const open = data.open.filter((o) => !["ignored", "later", "won", "rejected"].includes(stateOf(f, o.key)));
-  const dated = open
-    .map((o) => ({ o, d: daysLeft(o.deadline) }))
-    .filter((x): x is { o: typeof x.o; d: number } => x.d !== null && x.d >= 0)
-    .sort((a, b) => a.d - b.d);
-  const soon = dated.filter((x) => x.d <= 30);
-  const can = open.filter((o) => o.apply === "yes");
-  const applied = items.filter((o) => APPLIED_STATES.includes(stateOf(f, o.key) as MarkState));
-  const won = applied.filter((o) => stateOf(f, o.key) === "won").length;
-  const newToday = data.open.filter((o) => o.first_seen === data.today).length;
-  const mine = items.filter((o) => f.owners[o.key] === me && o._k !== "closed").length;
-  const next = dated[0];
-
-  const tiles: Tile[] = [
-    { key: "open", label: "فرص مفتوحة", value: open.length, tone: "sky", go: "open",
-      note: newToday && newToday < open.length ? `${newToday} انضافوا اليوم` : mine ? `إنت ماسك ${mine}` : "كل الفرص يلي لسا فينا نلحقها" },
-    { key: "soon", label: "موعدها خلال شهر", value: soon.length, tone: "amber", go: "open",
-      note: next ? `أقربها ${next.o.name} بعد ${next.d} يوم` : "ما في مواعيد قريبة" },
-    { key: "can", label: "فينا نقدّم عليها", value: can.length, tone: "mint", go: "open",
-      note: can.length ? "بدون عائق بالشروط" : "شوف الأهلية بالتفاصيل" },
-    { key: "applied", label: "قدّمنا عليها", value: applied.length, tone: "lav", go: "applied",
-      note: won ? `ربحنا ${won}` : applied.length ? "ناطرين الردود" : "لسا ما قدّمنا على شي" },
-  ];
-
-  return (
-    <div className="overview">
-      {tiles.map((t) => (
-        <button key={t.key} type="button" className={"tile " + t.tone} onClick={() => onGoto(t.go)}>
-          <span className="tl"><i aria-hidden="true" />{t.label}</span>
-          <b className="num">{t.value}</b>
-          <span className="tn" dir="auto">{t.note}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const SPAN = 120, LANE_H = 40, LANES = 5;
-
-/** A four-month strip: today on the right, each upcoming deadline placed by how far away it is. */
-function Runway({ f, onOpen, onGoto }: { f: Funding; onOpen: (k: string) => void; onGoto: (v: View) => void }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const W = Math.max(width, 300);
-  const LW = W < 480 ? 112 : W < 700 ? 132 : 176;
-  const candidates = f.data.open.filter((o) => stateOf(f, o.key) !== "ignored");
-  const placed = candidates
-    .map((o) => ({ o, d: daysLeft(o.deadline) }))
-    .filter((x): x is { o: typeof x.o; d: number } => x.d !== null && x.d >= 0 && x.d <= SPAN)
-    .sort((a, b) => a.d - b.d);
-
-  const ends: number[] = Array(LANES).fill(-1e9);
-  const marks = placed.map((x) => {
-    const px = 10 + (x.d / SPAN) * (W - 20);
-    const flip = px + LW > W - 4;
-    const a = flip ? px - LW : px, b = flip ? px : px + LW;
-    let lane = ends.findIndex((e) => e < a - 6);
-    if (lane < 0) lane = ends.indexOf(Math.min(...ends));
-    ends[lane] = b;
-    return { ...x, px, flip, lane };
-  });
-  const used = marks.length ? Math.max(...marks.map((m) => m.lane)) + 1 : 1;
-
-  const ticks: Array<{ label: string; right: number }> = [];
-  const [ty, tm, td] = localToday().split("-").map(Number);
-  for (let i = 1; i <= SPAN; i++) {
-    const dt = new Date(Date.UTC(ty, tm - 1, td + i));
-    const right = 10 + (i / SPAN) * (W - 20);
-    if (dt.getUTCDate() === 1 && right > 54) ticks.push({ label: MONTHS[dt.getUTCMonth()], right });
-  }
-  const later = candidates.filter((o) => { const d = daysLeft(o.deadline); return d === null || d > SPAN; }).length;
-
-  return (
-    <section className="runway" aria-labelledby="rw-title">
-      <div className="rwhead">
-        <h2 id="rw-title">المواعيد الجاية</h2>
-        <span className="hint">الـ 4 شهور الجاية، اليوم عاليمين</span>
-      </div>
-      <div className="rw" ref={wrap}>
-        <div className="rwi" style={{ width: W, height: 44 + used * LANE_H + 10 }}>
-          <div className="axis" />
-          <span className="tick now" style={{ right: 8 }}>اليوم</span>
-          {ticks.map((t) => <span key={t.label + t.right} className="tick" style={{ right: t.right }}>{t.label}</span>)}
-          {marks.map((m) => {
-            const own = f.owners[m.o.key] || ["applied", "interested"].includes(stateOf(f, m.o.key));
-            const base: CSSProperties = { ...(m.flip ? { left: W - m.px } : { right: m.px }), bottom: 32 + m.lane * LANE_H + 12, maxWidth: LW };
-            const style = { ...base, "--h": `${13 + m.lane * LANE_H}px` } as CSSProperties;
+    <section className="prio">
+      {priority.length ? (
+        <ul>
+          {priority.map(({ o, d }) => {
+            const tasks = f.tasks.filter((t) => t.key === o.key);
+            const owner = f.owners[o.key];
+            const before = o.ask?.ours || o.ask?.missing;
+            const work = [
+              owner ? `ماسكها ${nameFromEmail(owner, me)}` : "ما حدا ماسكها لسا",
+              tasks.length > 0 && `جهّزنا ${tasks.filter((t) => t.done).length} من ${tasks.length}`,
+            ].filter(Boolean).join("، ");
             return (
-              <button key={m.o.key} className={`mk ${urgency(m.d)}${m.flip ? " flip" : ""}${own ? " mine" : ""}`} style={style} onClick={() => onOpen(m.o.key)} title={m.o.name}>
-                <span className="lb" dir="auto">{m.o.name || m.o.key}</span>
-                <span className="dd">{m.d === 0 ? "آخر يوم اليوم" : m.d === 1 ? "باقي يوم" : `باقي ${m.d} يوم`}</span>
-              </button>
+              <li key={o.key} className={urgency(d)}>
+                <div className="days"><b>{d === 0 ? "اليوم" : d}</b>{d === 0 ? "آخر يوم" : daysWord(d)}</div>
+                <div className="body">
+                  <h2 className="name"><button type="button" onClick={() => onOpen(o.key)}><bdi>{o.name || o.key}</bdi></button></h2>
+                  {before && <p className="before">قبل ما نقدّم: {before}</p>}
+                  <p className="org">{work}</p>
+                </div>
+                <div className="pbtns">
+                  <button type="button" className="btn main" onClick={() => onOpen(o.key)}>جهّزها</button>
+                  <button type="button" className="btn" onClick={() => void f.setMark(o.key, "applied")}>قدّمنا</button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
+      ) : <p className="calm">ما في شي مستعجل.{next ? ` أقرب موعد بعد ${next.d} ${daysWord(next.d)}.` : ""}</p>}
+    </section>
+  );
+}
+
+/** One row of cards fits this many. */
+const FIRST = 4;
+
+/** The nearest deadlines as equal cards, soonest first. */
+export function Deadlines({ f, me, onOpen }: { f: Funding; me: string; onOpen: (key: string) => void }) {
+  const [all, setAll] = useState(false);
+  const due = deadlines(f, me);
+  if (!due.length) return null;
+  return (
+    <section className="due" aria-labelledby="due-title">
+      <div className="duehead">
+        <h2 id="due-title">المواعيد الجاية</h2>
+        {due.length > FIRST && <button type="button" className="linkbtn" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "أقربهن بس" : `كل المواعيد (${due.length})`}</button>}
       </div>
-      <div className="rwfoot">
-        {!placed.length && "ما في ولا موعد خلال 4 شهور. "}
-        {later ? <>في كمان {later} فرص موعدها أبعد أو مفتوحة دايماً. <button onClick={() => onGoto("open")}>شوفها بالقائمة</button></> : "النقطة الصفرا يعني حدا منا ماسكها أو علّمها."}
+      <div className="cards">
+        {(all ? due : due.slice(0, FIRST)).map(({ o, d }) => {
+          const st = statusOf(f, o);
+          const [, m, day] = o.deadline!.split("-").map(Number);
+          return (
+            <button key={o.key} type="button" className={"card " + urgency(d)} onClick={() => onOpen(o.key)}>
+              <span className="left">{d === 0 ? <b>اليوم</b> : <><b>{d}</b> {daysWord(d)}</>}</span>
+              <span className="when">{day} {MONTHS[m - 1]}</span>
+              <span className="cname" dir="auto">{o.name || o.key}</span>
+              {st && <span className={"st " + st.tone}>{st.label}</span>}
+            </button>
+          );
+        })}
       </div>
     </section>
   );

@@ -23,7 +23,6 @@ async function copy(text: string, done: () => void) {
 export function KitView({ f }: { f: Funding }) {
   return (
     <section className="kit">
-      <p className="hint vhint">شغلات بنعيد استعمالها بكل تقديم. بتنحفظ لإلك ولعبير.</p>
       <Links f={f} />
       <Answers f={f} />
     </section>

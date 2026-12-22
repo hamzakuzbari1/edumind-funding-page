@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { DetailsPanel } from "./components/DetailsPanel";
-import { Header } from "./components/Header";
+import { Deadlines, PageHead, Priority } from "./components/Header";
 import { ListView } from "./components/ListView";
 import { Login } from "./components/Login";
 import { PasswordDialog } from "./components/PasswordDialog";
 import { ClosedTable, Reports, UpdatesFeed } from "./components/SimpleViews";
+import { Sidebar, TopNav, type Counts } from "./components/Nav";
 import { KitView } from "./components/KitView";
-import { Tabs } from "./components/Tabs";
-import { listRows } from "./selectors";
+import { listRows, priorities } from "./selectors";
 import { useAuth } from "./useAuth";
 import { useFunding } from "./useFunding";
 import { LIST_VIEWS, VIEWS, type View } from "./types";
@@ -40,7 +40,7 @@ function Signed({ me }: { me: string }) {
     return () => removeEventListener("hashchange", onHash);
   }, []);
 
-  const go = useCallback((v: View) => { history.replaceState(null, "", "#" + v); setRoute({ view: v, open: null }); }, []);
+  const go = useCallback((v: View) => { history.replaceState(null, "", "#" + v); setRoute({ view: v, open: null }); scrollTo(0, 0); }, []);
   const openItem = useCallback((key: string) => { history.replaceState(null, "", "#o-" + encodeURIComponent(key)); setRoute((r) => ({ ...r, open: key })); }, []);
   const closeItem = useCallback(() => { setRoute((r) => { history.replaceState(null, "", "#" + r.view); return { ...r, open: null }; }); }, []);
 
@@ -67,29 +67,37 @@ function Signed({ me }: { me: string }) {
     );
   }
 
-  const counts: Partial<Record<View, number | string>> = {};
+  const counts: Counts = {};
   if (f.state === "ready") {
     LIST_VIEWS.forEach((v) => { counts[v] = listRows(v, f, me).length || (v === "open" ? 0 : ""); });
+    counts.priority = priorities(f, me).length || "";
     counts.closed = f.data.closed.length;
     counts.updates = f.data.updates.filter((u) => u.date === f.data.today).length || "";
   }
   const item = openKey ? f.items.find((o) => o.key === openKey) : undefined;
 
+  const nav = { view, counts, me, onChange: go, onPassword: () => setPwOpen(true), onSignOut: signOut };
+
   return (
     <>
-      <Header f={f} me={me} onSignOut={signOut} onPassword={() => setPwOpen(true)} onOpen={openItem} onGoto={go} />
-      <main className="wrap">
-        <Tabs view={view} counts={counts} onChange={go} />
-        {f.state === "ready" && (
-          <>
-            {LIST_VIEWS.includes(view) && <ListView view={view} f={f} me={me} onOpen={openItem} />}
-            {view === "updates" && <UpdatesFeed f={f} onOpen={openItem} />}
-            {view === "closed" && <ClosedTable f={f} onOpen={openItem} />}
-            {view === "reports" && <Reports f={f} />}
-            {view === "kit" && <KitView f={f} />}
-          </>
-        )}
-      </main>
+      <div className="shell">
+        <Sidebar {...nav} />
+        <TopNav {...nav} />
+        <main className="page">
+          <PageHead f={f} me={me} view={view} />
+          {f.state === "ready" && (
+            <>
+              {view === "open" && <Deadlines f={f} me={me} onOpen={openItem} />}
+            {view === "priority" && <Priority f={f} me={me} onOpen={openItem} />}
+              {LIST_VIEWS.includes(view) && <ListView view={view} f={f} me={me} onOpen={openItem} />}
+              {view === "updates" && <UpdatesFeed f={f} onOpen={openItem} />}
+              {view === "closed" && <ClosedTable f={f} onOpen={openItem} />}
+              {view === "reports" && <Reports f={f} />}
+              {view === "kit" && <KitView f={f} />}
+            </>
+          )}
+        </main>
+      </div>
       {item && <DetailsPanel o={item} f={f} me={me} onClose={closeItem} />}
       <PasswordDialog open={pwOpen} onClose={() => setPwOpen(false)} />
     </>

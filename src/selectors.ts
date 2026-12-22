@@ -1,5 +1,5 @@
 import type { Funding } from "./useFunding";
-import { daysLeft } from "./lib/dates";
+import { PRIORITY_DAYS, daysLeft } from "./lib/dates";
 import { noEquity } from "./lib/text";
 import { APPLIED_STATES, type Item, type MarkState, type View } from "./types";
 
@@ -18,6 +18,29 @@ export function listRows(view: View, f: Funding, me: string): Item[] {
   }
   return f.items.filter((o) => st(o.key) === view);
 }
+
+/** The one thing worth knowing before opening a row: can we apply? */
+export function statusOf(f: Funding, o: Item): { label: string; tone: "ok" | "bad" | "dim" } | null {
+  if (o._k !== "open" || APPLIED_STATES.includes(stateOf(f, o.key) as MarkState)) return null;
+  if (o.apply === "yes") return { label: "فينا نقدّم", tone: "ok" };
+  if (o.apply === "blocker") return { label: "في عائق", tone: "bad" };
+  if (o.apply === "unclear") return { label: "الأهلية مش واضحة", tone: "dim" };
+  return null;
+}
+
+export interface Due { o: Item; d: number }
+
+/** Upcoming deadlines we have not applied to, soonest first. */
+export function deadlines(f: Funding, me: string): Due[] {
+  return listRows("open", f, me)
+    .filter((o) => !APPLIED_STATES.includes(stateOf(f, o.key) as MarkState))
+    .map((o) => ({ o, d: daysLeft(o.deadline) }))
+    .filter((x): x is Due => x.d !== null && x.d >= 0)
+    .sort((a, b) => a.d - b.d);
+}
+
+/** The ones to work on now. Something we are barred from entering is not a priority, however close it is. */
+export const priorities = (f: Funding, me: string): Due[] => deadlines(f, me).filter((x) => x.d <= PRIORITY_DAYS && x.o.apply !== "blocker");
 
 export type DateMode = "found" | "deadline";
 export interface Filters { q: string; type: string; ver: string; noEq: boolean; canApply: boolean; sort: "deadline" | "fit" | "new" }

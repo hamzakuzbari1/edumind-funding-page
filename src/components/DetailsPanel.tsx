@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Funding } from "../useFunding";
-import { daysLeft, fmtDate } from "../lib/dates";
+import { daysLeft, daysWord, fmtDate } from "../lib/dates";
 import { gcalUrl, downloadIcs } from "../lib/ics";
 import { Markdown } from "../lib/markdown";
 import { nameFromEmail, safeUrl } from "../lib/text";
 import { stateOf } from "../selectors";
 import { APPLIED_STATES, APPLY_LABEL, STATE_LABEL, VERIFY_LABEL, type Item, type MarkState } from "../types";
 import { MarkButton, STAGES } from "./OpportunityRow";
+import { useToast } from "./Toast";
 
 const STARTER_TASKS = [
   "نقرا الشروط والأسئلة الشائعة كاملة",
@@ -50,7 +51,7 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
   const facts: Array<[string, string, string?]> =
     o._k === "open" ? [
       ...(o.apply ? [["فينا نقدّم؟", APPLY_LABEL[o.apply], o.apply_reason] as [string, string, string?]] : []),
-      ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? (d === 0 ? "اليوم آخر يوم" : `باقي ${d} يوم`) : ""],
+      ["الموعد", o.deadline_text || "—", d !== null && d >= 0 ? (d === 0 ? "اليوم آخر يوم" : `باقي ${d} ${daysWord(d)}`) : ""],
       ["التمويل", o.amount || "—"], ["حصة من الشركة؟", o.equity || "—"],
       ["التأكد", ver ? ver[0] : o.verification || "—"], ["قديش بتناسبنا", o.fit ? o.fit + " من 5" : "—"],
       ["المنطقة", o.region || "—"], ["آخر فحص", fmtDate(o.last_checked) || "—"],
@@ -101,6 +102,8 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
             ))}
           </div>
 
+          {o._k === "open" && o.ask && <AskBox ask={o.ask} />}
+
           {o._k !== "closed" && (
             <div className="work">
               <OwnerBox o={o} f={f} me={me} hasDeadline={hasDeadline} />
@@ -141,6 +144,30 @@ export function DetailsPanel({ o, f, me, onClose }: Props) {
         </div>
       </aside>
     </>
+  );
+}
+
+/** What is still unclear about our eligibility, with a message we can copy and send ourselves. */
+function AskBox({ ask }: { ask: NonNullable<Item["ask"]> }) {
+  const toast = useToast();
+  const url = safeUrl(ask.to);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(ask.question!); toast("نسخت السؤال. الصقه وابعته للجهة."); }
+    catch { toast("ما قدرت انسخ. علّم النص وانسخه بإيدك."); }
+  };
+  return (
+    <div className="sec ask">
+      <h3>شو الناقص لنعرف إذا فينا نقدّم</h3>
+      {ask.missing && <p>{ask.missing}</p>}
+      {ask.ours && <p><b>علينا نحنا:</b> {ask.ours}</p>}
+      {ask.question && <>
+        <blockquote dir="ltr" lang="en">{ask.question}</blockquote>
+        <div className="askfoot">
+          <button type="button" className="btn" onClick={copy}>انسخ السؤال</button>
+          {ask.to && <span className="hint">ابعتوه لـ {url ? <a href={url} target="_blank" rel="noopener noreferrer">صفحة الجهة</a> : <bdi>{ask.to}</bdi>}</span>}
+        </div>
+      </>}
+    </div>
   );
 }
 

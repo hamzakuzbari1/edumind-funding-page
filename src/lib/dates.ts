@@ -35,14 +35,20 @@ export function fmtDate(iso?: string | null): string {
 
 const EN_MONTH: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
+/** The word after a number of days: "9 أيام", "40 يوم". */
+export const daysWord = (n: number): string => (n >= 3 && n <= 10 ? "أيام" : "يوم");
+
 /** Turns "Opens around Mar 2027" into 2027-03-01, or null when no month and year can be found. */
 export function expectedDate(text?: string): string | null {
   const m = String(text || "").match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(20\d\d)\b/i);
   return m ? `${m[2]}-${pad(EN_MONTH[m[1].toLowerCase()])}-01` : null;
 }
 
-/** "soon" within 14 days, "mid" within 45, otherwise "far". Empty when there is no upcoming date. */
+/** A deadline this close needs attention now. */
+export const PRIORITY_DAYS = 30;
+
+/** "soon" within 14 days, "mid" within 30, otherwise "far". Empty when there is no upcoming date. */
 export function urgency(d: number | null): "soon" | "mid" | "far" | "" {
   if (d === null || d < 0) return "";
-  return d <= 14 ? "soon" : d <= 45 ? "mid" : "far";
+  return d <= 14 ? "soon" : d <= PRIORITY_DAYS ? "mid" : "far";
 }

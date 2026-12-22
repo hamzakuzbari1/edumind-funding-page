@@ -12,14 +12,6 @@ const LAYOUTS: Array<[Layout, string]> = [["all", "الكل"], ["days", "الأ�
 const LAYOUT_KEY = "edumind-layout";
 const savedLayout = (): Layout => LAYOUTS.find(([v]) => v === localStorage.getItem(LAYOUT_KEY))?.[0] ?? "all";
 
-const HINTS: Partial<Record<View, string>> = {
-  mine: "الفرص يلي إنت ماسكها. غيّر مين ماسك الفرصة من صفحة التفاصيل.",
-  applied: "كل يلي قدّمتوا عليه، مع تاريخ التقديم وشو صار بعده. حطّوا بالملاحظات شو بعتّوا ومين بيتابع.",
-  later: "الفرص يلي حطّيتوها للمستقبل، والبرامج يلي بتناسبنا بس دورتها الجاية لسا ما فتحت (الموظف بيضيفها).",
-  ignored: "يلي تجاهلتوها. الموظف بيضل يفحصها بس ما بيطلعها بالمستعجل.",
-  interested: "يلي حاططينها بعينكن ولسا ما قدّمتوا.",
-};
-
 function emptyMessage(view: View, hasOpen: boolean): string {
   switch (view) {
     case "open": return hasOpen ? "ما في شي بيطابق البحث. امسح الفلاتر وجرّب كمان مرة." : "لسا ما في فرص. أول ما يخلص الموظف اليومي بتطلع هون.";
@@ -56,7 +48,6 @@ export function ListView({ view, f, me, onOpen }: Props) {
   const types = useMemo(() => [...new Set(f.data.open.map((o) => o.type).filter((t): t is string => !!t))].sort(), [f.data.open]);
   const base = listRows(view, f, me);
   const rows = filteredRows(view, f, me, flt);
-  const hint = HINTS[view];
   const extra = (flt.type ? 1 : 0) + (flt.ver ? 1 : 0) + (flt.noEq ? 1 : 0) + (flt.canApply ? 1 : 0);
   const anyFilter = !!(flt.q || extra);
   // When every row is new (the scout's first day), a "new" badge on each one says nothing.
@@ -69,24 +60,22 @@ export function ListView({ view, f, me, onOpen }: Props) {
 
   return (
     <section>
-      {switchable && (
-        <div className="seg layouts" role="group" aria-label="طريقة العرض">
-          {LAYOUTS.map(([v, label]) => <button key={v} type="button" aria-pressed={layout === v} onClick={() => pickLayout(v)}>{label}</button>)}
-        </div>
-      )}
-      {FILTERABLE.includes(view) && (
+      {FILTERABLE.includes(view) && base.length > 0 && (
         <>
           <div className="bar">
+            <div className="seg layouts" role="group" aria-label="طريقة العرض">
+              {LAYOUTS.map(([v, label]) => <button key={v} type="button" aria-pressed={layout === v} onClick={() => pickLayout(v)}>{label}</button>)}
+            </div>
             <input ref={search} type="search" placeholder="ابحث بالاسم أو الجهة أو الشروط" aria-label="بحث" value={flt.q} onChange={(e) => set("q", e.target.value)} />
             <button type="button" className={"fbtn" + (extra ? " on" : "")} aria-expanded={more} onClick={() => setMore(!more)}>
-              فلاتر{extra ? ` (${extra})` : ""}
+              فلترة وترتيب{extra ? ` (${extra})` : ""}
             </button>
-            <select className="fsel" aria-label="الترتيب" value={flt.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
-              <option value="deadline">أقرب موعد</option><option value="fit">الأنسب إلنا</option><option value="new">الأجدد</option>
-            </select>
           </div>
           {more && (
             <div className="bar sub">
+              <select className="fsel" aria-label="الترتيب" value={flt.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
+                <option value="deadline">أقرب موعد أول</option><option value="fit">الأنسب إلنا أول</option><option value="new">الأجدد أول</option>
+              </select>
               <select className="fsel" aria-label="النوع" value={flt.type} onChange={(e) => set("type", e.target.value)}>
                 <option value="">كل الأنواع</option>
                 {types.map((t) => <option key={t} value={t}>{typeLabel(t)}</option>)}
@@ -100,11 +89,10 @@ export function ListView({ view, f, me, onOpen }: Props) {
           )}
         </>
       )}
-      {hint && <p className="hint vhint">{hint}</p>}
       {view === "applied" && base.length > 0 && <Outcomes f={f} keys={base.map((o) => o.key)} />}
       {shown === "all" && (
         <>
-          <p className="count">{oppCount(rows.length)}{clear}</p>
+          {clear && <p className="count">{oppCount(rows.length)}{clear}</p>}
           {rows.length ? <div className="list">{rows.map((o) => row(o))}</div> : empty}
         </>
       )}

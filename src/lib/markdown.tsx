@@ -25,11 +25,11 @@ export function Inline({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-const LOG_HEADING = /سجل التحديثات|change\s*log|^updates?$/i;
+const LOG_HEADING = /شو لازم نسأل|سجل التحديثات|change\s*log|^updates?$/i;
 
 interface Props {
   text: string;
-  /** Leave out the "change log" section, which the page shows as its own timeline. */
+  /** Leave out the "what to ask" and "change log" sections, which the page shows in their own boxes. */
   skipLog?: boolean;
 }
 
