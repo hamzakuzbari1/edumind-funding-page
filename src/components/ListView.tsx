@@ -1,9 +1,16 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import type { Funding } from "../useFunding";
 import { FILTERABLE, NO_FILTERS, filteredRows, listRows, type Filters } from "../selectors";
-import { typeLabel, type View } from "../types";
-import { DatePicker } from "./DatePicker";
+import { typeLabel, type Item, type View } from "../types";
+import { oppCount } from "../lib/text";
+import { DateBoard, DaysList } from "./DayViews";
 import { OpportunityRow } from "./OpportunityRow";
+
+/** The three ways to look at a list: everything, one group per day, or one day picked from a calendar. */
+type Layout = "all" | "days" | "date";
+const LAYOUTS: Array<[Layout, string]> = [["all", "الكل"], ["days", "الأيام"], ["date", "التاريخ"]];
+const LAYOUT_KEY = "edumind-layout";
+const savedLayout = (): Layout => LAYOUTS.find(([v]) => v === localStorage.getItem(LAYOUT_KEY))?.[0] ?? "all";
 
 const HINTS: Partial<Record<View, string>> = {
   mine: "الفرص يلي إنت ماسكها. غيّر مين ماسك الفرصة من صفحة التفاصيل.",
@@ -29,6 +36,8 @@ interface Props { view: View; f: Funding; me: string; onOpen: (key: string) => v
 export function ListView({ view, f, me, onOpen }: Props) {
   const [flt, setFlt] = useState<Filters>(NO_FILTERS);
   const [more, setMore] = useState(false);
+  const [layout, setLayout] = useState<Layout>(savedLayout);
+  const pickLayout = (v: Layout) => { setLayout(v); localStorage.setItem(LAYOUT_KEY, v); };
   const search = useRef<HTMLInputElement>(null);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setFlt((cur) => ({ ...cur, [k]: v }));
 
@@ -49,17 +58,26 @@ export function ListView({ view, f, me, onOpen }: Props) {
   const rows = filteredRows(view, f, me, flt);
   const hint = HINTS[view];
   const extra = (flt.type ? 1 : 0) + (flt.ver ? 1 : 0) + (flt.noEq ? 1 : 0) + (flt.canApply ? 1 : 0);
-  const anyFilter = !!(flt.q || flt.date || extra);
+  const anyFilter = !!(flt.q || extra);
   // When every row is new (the scout's first day), a "new" badge on each one says nothing.
   const showNew = base.some((o) => o.first_seen !== f.data.today);
+  const switchable = FILTERABLE.includes(view) && base.length > 0;
+  const shown: Layout = switchable ? layout : "all";
+  const row = (o: Item, badge = showNew) => <OpportunityRow key={o.key} o={o} f={f} me={me} onOpen={onOpen} showNew={badge} />;
+  const empty = <div className="list"><div className="empty">{emptyMessage(view, f.data.open.length > 0)}</div></div>;
+  const clear = anyFilter && <button type="button" className="linkbtn" onClick={() => setFlt((c) => ({ ...NO_FILTERS, sort: c.sort }))}>امسح الفلاتر</button>;
 
   return (
     <section>
+      {switchable && (
+        <div className="seg layouts" role="group" aria-label="طريقة العرض">
+          {LAYOUTS.map(([v, label]) => <button key={v} type="button" aria-pressed={layout === v} onClick={() => pickLayout(v)}>{label}</button>)}
+        </div>
+      )}
       {FILTERABLE.includes(view) && (
         <>
           <div className="bar">
             <input ref={search} type="search" placeholder="ابحث بالاسم أو الجهة أو الشروط" aria-label="بحث" value={flt.q} onChange={(e) => set("q", e.target.value)} />
-            <DatePicker rows={base} value={flt.date} mode={flt.dateMode} onPick={(date, dateMode) => setFlt((c) => ({ ...c, date, dateMode }))} />
             <button type="button" className={"fbtn" + (extra ? " on" : "")} aria-expanded={more} onClick={() => setMore(!more)}>
               فلاتر{extra ? ` (${extra})` : ""}
             </button>
@@ -84,15 +102,25 @@ export function ListView({ view, f, me, onOpen }: Props) {
       )}
       {hint && <p className="hint vhint">{hint}</p>}
       {view === "applied" && base.length > 0 && <Outcomes f={f} keys={base.map((o) => o.key)} />}
-      <p className="count">
-        {rows.length === 1 ? "فرصة وحدة" : rows.length + " فرصة"}
-        {anyFilter && <> <button type="button" className="linkbtn" onClick={() => setFlt((c) => ({ ...NO_FILTERS, sort: c.sort }))}>امسح الفلاتر</button></>}
-      </p>
-      <div className="list">
-        {rows.length
-          ? rows.map((o) => <OpportunityRow key={o.key} o={o} f={f} me={me} onOpen={onOpen} showNew={showNew} />)
-          : <div className="empty">{emptyMessage(view, f.data.open.length > 0)}</div>}
-      </div>
+      {shown === "all" && (
+        <>
+          <p className="count">{oppCount(rows.length)}{clear}</p>
+          {rows.length ? <div className="list">{rows.map((o) => row(o))}</div> : empty}
+        </>
+      )}
+      {shown === "days" && (
+        <>
+          {clear && <p className="count">{oppCount(rows.length)}{clear}</p>}
+          {/* The scout's last run gets a heading even when it found nothing, so a quiet day is visible. */}
+          <DaysList rows={rows} row={(o) => row(o, false)} lastRun={view === "open" && !anyFilter ? f.data.today : ""} filtering={anyFilter} empty={empty} />
+        </>
+      )}
+      {shown === "date" && (
+        <>
+          {clear && <p className="count">{oppCount(rows.length)}{clear}</p>}
+          <DateBoard rows={rows} row={(o) => row(o, false)} />
+        </>
+      )}
     </section>
   );
 }

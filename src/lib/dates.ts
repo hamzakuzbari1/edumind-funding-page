@@ -3,6 +3,16 @@ export const pad = (n: number) => String(n).padStart(2, "0");
 export const MONTHS = ["كانون التاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين التاني", "كانون الأول"];
 export const WEEK = ["سبت", "أحد", "اتنين", "تلاتا", "أربعا", "خميس", "جمعة"];
 
+const DAY_NAMES = ["السبت", "الأحد", "الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة"];
+
+/** "اليوم، 22 كانون الأول" (or the weekday's name), with the year only when it isn't this one. */
+export function dayLabel(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const diff = daysLeft(iso);
+  const name = diff === 0 ? "اليوم" : diff === -1 ? "مبارح" : diff === 1 ? "بكرا" : DAY_NAMES[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 1) % 7];
+  return `${name}، ${d} ${MONTHS[m - 1]}${y === Number(localToday().slice(0, 4)) ? "" : " " + y}`;
+}
+
 /** Today as YYYY-MM-DD in the browser's own time zone. */
 export function localToday(): string {
   const d = new Date();

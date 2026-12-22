@@ -208,9 +208,6 @@ td button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offs
 .linkbtn.danger{color:var(--rose);margin-inline-start:auto}
 
 /* date picker */
-.dp{position:relative}
-.dp-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:4;width:320px;background:var(--raise);border:1px solid var(--line2);border-radius:14px;padding:12px;box-shadow:0 16px 40px rgb(0 0 0 / .45)}
-.seg.small{margin:0 0 10px}.seg.small button{min-height:36px;font-size:14px}
 .dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .dp-head b{font-weight:500}
 .dp-head button{display:grid;place-items:center;background:none;border:0;border-radius:8px;min-width:40px;min-height:40px;color:var(--muted);cursor:pointer}
@@ -225,6 +222,21 @@ td button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offs
 .dp-grid i{position:absolute;top:-4px;inset-inline-end:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--sky);color:#0d1a26;font:600 10.5px/17px var(--body)}
 .dp-note{margin-top:10px}
 .dp-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+/* the three layouts: all, by day, by date */
+.seg.layouts{margin:0 0 12px;max-width:360px}
+.days-list{display:grid;gap:14px}
+.dayhead{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:4px 6px;cursor:pointer;text-align:start}
+.dayhead b{font-weight:600}
+.dayhead span{color:var(--muted);font-size:14px}
+.dayhead svg{margin-inline-start:auto;color:var(--faint);transition:rotate .15s}
+.dayhead[aria-expanded=false] svg{rotate:90deg}
+.dayhead:disabled{cursor:default}
+.dateboard{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.cal{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.cal .dp-grid button.has{background:var(--raise)}
+.cal .dp-grid button[aria-pressed=true]{background:var(--amber);color:var(--amber-ink)}
+.picked h2{font-size:16px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.picked h2 span{color:var(--muted);font-size:14px;font-weight:400}
 
 /* details panel */
 .shade{position:fixed;inset:0;background:rgb(5 10 9 / .6);z-index:5}
@@ -307,7 +319,8 @@ dialog .row2{display:flex;gap:8px;margin-top:16px}
   .mk .lb{font-size:12.5px}
   .tabmore{padding-inline:10px}
   .bar input[type=search]{flex-basis:100%}
-  .dp-pop{position:fixed;inset-inline:12px;top:auto;bottom:12px;width:auto}
+  .dateboard{grid-template-columns:minmax(0,1fr)}
+  .cal{position:static;width:100%;max-width:420px;margin-inline:auto}
   .reports{grid-template-columns:1fr}.rl{flex-direction:row;overflow-x:auto}.rl button{flex:none}
   table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
   .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.6em;color:var(--muted)}

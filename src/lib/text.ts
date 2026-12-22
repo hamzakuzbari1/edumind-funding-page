@@ -8,4 +8,7 @@ export const noEquity = (o: Item | { equity?: string }): boolean => /^(no|none|n
 
 export const plural = (n: number, one: string, many: string): string => (n === 1 ? one : `${n} ${many}`);
 
+/** Arabic counting: one, two, a few (3 to 10), then the singular again. */
+export const oppCount = (n: number): string => (n === 1 ? "فرصة وحدة" : n === 2 ? "فرصتين" : n >= 3 && n <= 10 ? `${n} فرص` : `${n} فرصة`);
+
 export const nameFromEmail = (e: string, me: string | null): string => (!e ? "" : e === me ? "أنت" : e.split("@")[0]);
